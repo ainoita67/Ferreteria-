@@ -8,6 +8,9 @@ import util.Util;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerException;
+import org.xml.sax.SAXException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
@@ -31,6 +34,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         addActionListener(this);
         addListSelectionListener(this);
         addWindowListener(this);
+        mostrarCamposSegunTipo();
     }
 
     private boolean hayCamposVacios() {
@@ -39,7 +43,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                 vista.precioTxt.getText().isEmpty() ||
                 vista.stockTxt.getText().isEmpty() ||
                 vista.marcaTxt.getText().isEmpty() ||
-                vista.fechaUltCompraDPicker.getText().isEmpty()) {
+                vista.fechaUltCompraDPicker.getDate() == null) {
             return true;
         }
         if (vista.electricaRadioButton.isSelected()) {
@@ -47,9 +51,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                 return true;
             }
         } else {
-            if (vista.materialTxt.getText().isEmpty() ||
-                    vista.tipoTxt.getText().isEmpty() ||
-                    vista.numeroTxt.getText().isEmpty()) {
+            if (vista.materialTxt.getText().isEmpty()) {
                 return true;
             }
         }
@@ -62,24 +64,57 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         vista.precioTxt.setText(null);
         vista.stockTxt.setText(null);
         vista.marcaTxt.setText(null);
-        vista.fechaUltCompraDPicker.setText(null);
+        vista.fechaUltCompraDPicker.setDate(null);
         vista.potenciaTxt.setText(null);
         vista.inalambricaCheckBox.setSelected(false);
         vista.materialTxt.setText(null);
-        vista.tipoTxt.setText(null);
-        vista.numeroTxt.setText(null);
         vista.codigoTxt.requestFocus();
     }
 
+    //si es electrica se ve potencia e inalambrica, si es manual solo se ve material
+    private void mostrarCamposSegunTipo() {
+        boolean esElectrica = vista.electricaRadioButton.isSelected();
+        vista.potenciaLbl.setVisible(esElectrica);
+        vista.potenciaTxt.setVisible(esElectrica);
+        vista.inalambricaCheckBox.setVisible(esElectrica);
+        vista.materialLbl.setVisible(!esElectrica);
+        vista.materialTxt.setVisible(!esElectrica);
+    }
+
+    //devuelve el nombre del campo propio del tipo seleccionado, para el mensaje de error
+    private String campoEspecifico() {
+        if (vista.electricaRadioButton.isSelected()) {
+            return "Potencia";
+        } else {
+            return "Material";
+        }
+    }
+
     public void refrescar() {
-        vista.dlmHerramienta.clear();
+        //borro todas las filas y las vuelvo a añadir desde el array
+        vista.dtmHerramientas.setRowCount(0);
         for (Herramienta unaHerramienta : modelo.obtenerHerramientas()) {
-            vista.dlmHerramienta.addElement(unaHerramienta);
+            String tipo;
+            String datosEspecificos;
+            if (unaHerramienta instanceof HerramientaElectrica) {
+                HerramientaElectrica electrica = (HerramientaElectrica) unaHerramienta;
+                tipo = "Electrica";
+                datosEspecificos = electrica.getPotencia() + "W, " + electrica.cable();
+            } else {
+                HerramientaManual manual = (HerramientaManual) unaHerramienta;
+                tipo = "Manual";
+                datosEspecificos = manual.getMaterial();
+            }
+            Object[] fila = {tipo, unaHerramienta.getCodigo(), unaHerramienta.getNombre(),
+                    unaHerramienta.getMarca(), unaHerramienta.getPrecio(), unaHerramienta.getStock(),
+                    unaHerramienta.getFechaUltComprra(), datosEspecificos};
+            vista.dtmHerramientas.addRow(fila);
         }
     }
 
     private void addActionListener(ActionListener listener) {
         vista.nuevoButton.addActionListener(listener);
+        vista.modificarButton.addActionListener(listener);
         vista.importarButton.addActionListener(listener);
         vista.exportarButton.addActionListener(listener);
         vista.electricaRadioButton.addActionListener(listener);
@@ -87,7 +122,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
     }
 
     private void addListSelectionListener(ListSelectionListener listener) {
-        vista.list1.addListSelectionListener(listener);
+        vista.tabla.getSelectionModel().addListSelectionListener(listener);
     }
 
     private void addWindowListener(WindowListener listener) {
@@ -119,37 +154,101 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                 if (hayCamposVacios()) {
                     Util.mensajeError("Los siguientes campos no pueden " +
                             "estar vacios: \nNombre\nCodigo\nPrecio\nStock\nMarca" +
-                            "\nFecha Ultima Compra\n" + vista.datosEspecificosLbl.getText());
+                            "\nFecha Ultima Compra\n" + campoEspecifico());
                     break;
                 }
                 if (modelo.existeCodigo(vista.codigoTxt.getText())) {
                     Util.mensajeError("Ya existe una herramienta con ese codigo");
                     break;
                 }
-                if (vista.electricaRadioButton.isSelected()) {
-                    modelo.altaHerramientaElectrica(vista.nombreTxt.getText(), vista.codigoTxt.getText(),
-                            Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
-                            vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
-                            Integer.parseInt(vista.potenciaTxt.getText()), vista.inalambricaCheckBox.isSelected());
-                } else {
-                    modelo.altaHerramientaManual(vista.nombreTxt.getText(), vista.codigoTxt.getText(),
-                            Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
-                            vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
-                            vista.materialTxt.getText(), vista.tipoTxt.getText(),
-                            Float.parseFloat(vista.numeroTxt.getText()));
+                try {
+                    if (vista.electricaRadioButton.isSelected()) {
+                        modelo.altaHerramientaElectrica(vista.nombreTxt.getText(), vista.codigoTxt.getText(),
+                                Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                Integer.parseInt(vista.potenciaTxt.getText()), vista.inalambricaCheckBox.isSelected());
+                    } else {
+                        modelo.altaHerramientaManual(vista.nombreTxt.getText(), vista.codigoTxt.getText(),
+                                Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                vista.materialTxt.getText());
+                    }
+                } catch (NumberFormatException ex) {
+                    Util.mensajeError("Precio, stock y potencia tienen que ser numeros");
+                    break;
+                }
+                limpiarCampos();
+                refrescar();
+                break;
+            case "Modificar":
+                int filaSeleccionada = vista.tabla.getSelectedRow();
+                if (filaSeleccionada == -1) {
+                    Util.mensajeError("Selecciona en la tabla la herramienta que quieres modificar");
+                    break;
+                }
+                if (hayCamposVacios()) {
+                    Util.mensajeError("Los siguientes campos no pueden " +
+                            "estar vacios: \nNombre\nCodigo\nPrecio\nStock\nMarca" +
+                            "\nFecha Ultima Compra\n" + campoEspecifico());
+                    break;
+                }
+                if (modelo.existeCodigoEnOtraHerramienta(vista.codigoTxt.getText(), filaSeleccionada)) {
+                    Util.mensajeError("Ya existe otra herramienta con ese codigo");
+                    break;
+                }
+                try {
+                    if (vista.electricaRadioButton.isSelected()) {
+                        modelo.modificarHerramientaElectrica(filaSeleccionada, vista.nombreTxt.getText(), vista.codigoTxt.getText(),
+                                Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                Integer.parseInt(vista.potenciaTxt.getText()), vista.inalambricaCheckBox.isSelected());
+                    } else {
+                        modelo.modificarHerramientaManual(filaSeleccionada, vista.nombreTxt.getText(), vista.codigoTxt.getText(),
+                                Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                vista.materialTxt.getText());
+                    }
+                } catch (NumberFormatException ex) {
+                    Util.mensajeError("Precio, stock y potencia tienen que ser numeros");
+                    break;
                 }
                 limpiarCampos();
                 refrescar();
                 break;
             case "Importar":
+                JFileChooser selectorFichero = Util.crearSelectorFichero(ultimaRutaExportada, "Archivos XML", "xml");
+                int opt = selectorFichero.showOpenDialog(null);
+                if (opt == JFileChooser.APPROVE_OPTION) {
+                    try {
+                        modelo.importarXML(selectorFichero.getSelectedFile());
+                        actualizarDatosConfiguracion(selectorFichero.getSelectedFile());
+                    } catch (ParserConfigurationException ex) {
+                        ex.printStackTrace();
+                    } catch (IOException ex) {
+                        ex.printStackTrace();
+                    } catch (SAXException ex) {
+                        Util.mensajeError("El fichero no es un XML valido");
+                    }
+                    refrescar();
+                }
                 break;
             case "Exportar":
+                JFileChooser selectorFichero2 = Util.crearSelectorFichero(ultimaRutaExportada, "Archivos XML", "xml");
+                int opt2 = selectorFichero2.showSaveDialog(null);
+                if (opt2 == JFileChooser.APPROVE_OPTION) {
+                    try {
+                        modelo.exportarXML(selectorFichero2.getSelectedFile());
+                        actualizarDatosConfiguracion(selectorFichero2.getSelectedFile());
+                    } catch (ParserConfigurationException ex) {
+                        ex.printStackTrace();
+                    } catch (TransformerException ex) {
+                        ex.printStackTrace();
+                    }
+                }
                 break;
             case "Manual":
-                vista.datosEspecificosLbl.setText("Material\nTipo\nNumero");
-                break;
             case "Electrica":
-                vista.datosEspecificosLbl.setText("Potencia");
+                mostrarCamposSegunTipo();
                 break;
         }
 
@@ -172,8 +271,10 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
 
     @Override
     public void valueChanged(ListSelectionEvent e) {
-        if (e.getValueIsAdjusting()) {
-            Herramienta herramientaSeleccionada = (Herramienta) vista.list1.getSelectedValue();
+        int filaSeleccionada = vista.tabla.getSelectedRow();
+        if (e.getValueIsAdjusting() && filaSeleccionada != -1) {
+            //las filas de la tabla estan en el mismo orden que el array
+            Herramienta herramientaSeleccionada = modelo.obtenerHerramientas().get(filaSeleccionada);
             vista.nombreTxt.setText(herramientaSeleccionada.getNombre());
             vista.codigoTxt.setText(herramientaSeleccionada.getCodigo());
             vista.precioTxt.setText(String.valueOf(herramientaSeleccionada.getPrecio()));
@@ -187,8 +288,6 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
             } else {
                 vista.manualRadioButton.doClick();
                 vista.materialTxt.setText(((HerramientaManual) herramientaSeleccionada).getMaterial());
-                vista.tipoTxt.setText(((HerramientaManual) herramientaSeleccionada).getTipo());
-                vista.numeroTxt.setText(String.valueOf(((HerramientaManual) herramientaSeleccionada).getNumero()));
             }
         }
     }

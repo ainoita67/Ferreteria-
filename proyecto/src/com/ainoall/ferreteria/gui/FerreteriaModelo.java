@@ -31,9 +31,7 @@ public class FerreteriaModelo {
         return listaHerramientas;
     }
 
-    public void altaHerramientaElectrica(String nombre, String codigo, float precio,
-                                         int stock, String marca, LocalDate fechaUltCompra,
-                                         int potencia, boolean inalambrica) {
+    public void altaHerramientaElectrica(String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, int potencia, boolean inalambrica) {
         HerramientaElectrica nuevaElectrica = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, inalambrica);
         nuevaElectrica.setFechaUltComprra(fechaUltCompra);
         listaHerramientas.add(nuevaElectrica);
@@ -41,10 +39,35 @@ public class FerreteriaModelo {
 
     public void altaHerramientaManual(String nombre, String codigo, float precio,
                                       int stock, String marca, LocalDate fechaUltCompra,
-                                      String material, String tipo, float numero) {
-        HerramientaManual nuevaManual = new HerramientaManual(nombre, codigo, precio, stock, marca, material, tipo, numero);
+                                      String material) {
+        HerramientaManual nuevaManual = new HerramientaManual(nombre, codigo, precio, stock, marca, material);
         nuevaManual.setFechaUltComprra(fechaUltCompra);
         listaHerramientas.add(nuevaManual);
+    }
+
+    //cambia la herramienta que esta en la posicion indicada por una nueva con los datos modificados
+    public void modificarHerramientaElectrica(int posicion, String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, int potencia, boolean inalambrica) {
+        HerramientaElectrica electricaModificada = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, inalambrica);
+        electricaModificada.setFechaUltComprra(fechaUltCompra);
+        listaHerramientas.set(posicion, electricaModificada);
+    }
+
+    public void modificarHerramientaManual(int posicion, String nombre, String codigo, float precio,
+                                           int stock, String marca, LocalDate fechaUltCompra,
+                                           String material) {
+        HerramientaManual manualModificada = new HerramientaManual(nombre, codigo, precio, stock, marca, material);
+        manualModificada.setFechaUltComprra(fechaUltCompra);
+        listaHerramientas.set(posicion, manualModificada);
+    }
+
+    //igual que existeCodigo pero sin mirar la herramienta que estamos modificando
+    public boolean existeCodigoEnOtraHerramienta(String codigo, int posicion) {
+        for (int i = 0; i < listaHerramientas.size(); i++) {
+            if (i != posicion && listaHerramientas.get(i).getCodigo().equals(codigo)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean existeCodigo(String codigo) {
@@ -126,16 +149,6 @@ public class FerreteriaModelo {
                 nodoHerramienta.appendChild(nodoDatos);
                 texto = documento.createTextNode(((HerramientaManual) unaHerramienta).getMaterial());
                 nodoDatos.appendChild(texto);
-
-                nodoDatos = documento.createElement("tipo");
-                nodoHerramienta.appendChild(nodoDatos);
-                texto = documento.createTextNode(((HerramientaManual) unaHerramienta).getTipo());
-                nodoDatos.appendChild(texto);
-
-                nodoDatos = documento.createElement("numero");
-                nodoHerramienta.appendChild(nodoDatos);
-                texto = documento.createTextNode(String.valueOf(((HerramientaManual) unaHerramienta).getNumero()));
-                nodoDatos.appendChild(texto);
             }
         }
         //guardo en fichero
@@ -162,31 +175,34 @@ public class FerreteriaModelo {
 
             if (nodoHerramienta.getTagName().equals("HerramientaElectrica")) {
                 nuevaElectrica = new HerramientaElectrica();
-                nuevaElectrica.setNombre(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                nuevaElectrica.setCodigo(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                nuevaElectrica.setPrecio(Float.parseFloat(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                nuevaElectrica.setStock(Integer.parseInt(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                nuevaElectrica.setMarca(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                nuevaElectrica.setFechaUltComprra(LocalDate.parse(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                nuevaElectrica.setPotencia(Integer.parseInt(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                nuevaElectrica.setInalambrica(Boolean.parseBoolean(nodoHerramienta.getChildNodes().item(0).getTextContent()));
+                nuevaElectrica.setNombre(leerDato(nodoHerramienta, "nombre"));
+                nuevaElectrica.setCodigo(leerDato(nodoHerramienta, "codigo"));
+                nuevaElectrica.setPrecio(Float.parseFloat(leerDato(nodoHerramienta, "precio")));
+                nuevaElectrica.setStock(Integer.parseInt(leerDato(nodoHerramienta, "stock")));
+                nuevaElectrica.setMarca(leerDato(nodoHerramienta, "marca"));
+                nuevaElectrica.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
+                nuevaElectrica.setPotencia(Integer.parseInt(leerDato(nodoHerramienta, "potencia")));
+                nuevaElectrica.setInalambrica(Boolean.parseBoolean(leerDato(nodoHerramienta, "inalambrica")));
                 listaHerramientas.add(nuevaElectrica);
             } else {
                 if (nodoHerramienta.getTagName().equals("HerramientaManual")) {
                     nuevaManual = new HerramientaManual();
-                    nuevaManual.setNombre(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                    nuevaManual.setCodigo(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                    nuevaManual.setPrecio(Float.parseFloat(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                    nuevaManual.setStock(Integer.parseInt(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                    nuevaManual.setMarca(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                    nuevaManual.setFechaUltComprra(LocalDate.parse(nodoHerramienta.getChildNodes().item(0).getTextContent()));
-                    nuevaManual.setMaterial(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                    nuevaManual.setTipo(nodoHerramienta.getChildNodes().item(0).getTextContent());
-                    nuevaManual.setNumero(Float.parseFloat(nodoHerramienta.getChildNodes().item(0).getTextContent()));
+                    nuevaManual.setNombre(leerDato(nodoHerramienta, "nombre"));
+                    nuevaManual.setCodigo(leerDato(nodoHerramienta, "codigo"));
+                    nuevaManual.setPrecio(Float.parseFloat(leerDato(nodoHerramienta, "precio")));
+                    nuevaManual.setStock(Integer.parseInt(leerDato(nodoHerramienta, "stock")));
+                    nuevaManual.setMarca(leerDato(nodoHerramienta, "marca"));
+                    nuevaManual.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
+                    nuevaManual.setMaterial(leerDato(nodoHerramienta, "material"));
                     listaHerramientas.add(nuevaManual);
                 }
             }
 
         }
+    }
+
+    //devuelve el texto de la etiqueta que esta dentro de la herramienta, por ejemplo <nombre>Taladro</nombre> -> "Taladro"
+    private String leerDato(Element nodoHerramienta, String etiqueta) {
+        return nodoHerramienta.getElementsByTagName(etiqueta).item(0).getTextContent();
     }
 }

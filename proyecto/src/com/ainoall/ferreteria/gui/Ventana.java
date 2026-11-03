@@ -1,11 +1,12 @@
 package com.ainoall.ferreteria.gui;
 
-import com.ainoall.ferreteria.base.Herramienta;
 import com.github.lgooddatepicker.components.DatePicker;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
 
 public class Ventana {
     private JPanel panel1;
@@ -17,19 +18,20 @@ public class Ventana {
     public JTextField stockTxt;
     public JTextField marcaTxt;
     public DatePicker fechaUltCompraDPicker;
-    public JLabel datosEspecificosLbl;
+    public JLabel potenciaLbl;
     public JTextField potenciaTxt;
     public JCheckBox inalambricaCheckBox;
+    public JLabel materialLbl;
     public JTextField materialTxt;
-    public JTextField tipoTxt;
-    public JTextField numeroTxt;
     public JButton nuevoButton;
+    public JButton modificarButton;
     public JButton exportarButton;
     public JButton importarButton;
-    public JList list1;
+    public JTable tabla;
+    private JLabel titulo;
 
     public JFrame frame;
-    public DefaultListModel<Herramienta> dlmHerramienta;
+    public DefaultTableModel dtmHerramientas;
 
     public Ventana() {
         frame = new JFrame("FerreteriaMVC");
@@ -41,8 +43,26 @@ public class Ventana {
     }
 
     public void initComponents() {
-        dlmHerramienta = new DefaultListModel<Herramienta>();
-        list1.setModel(dlmHerramienta);
+        //modelo de la tabla, sobreescribo isCellEditable para que no se pueda escribir en las celdas
+        dtmHerramientas = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+        dtmHerramientas.addColumn("Tipo");
+        dtmHerramientas.addColumn("Codigo");
+        dtmHerramientas.addColumn("Nombre");
+        dtmHerramientas.addColumn("Marca");
+        dtmHerramientas.addColumn("Precio");
+        dtmHerramientas.addColumn("Stock");
+        dtmHerramientas.addColumn("Fecha ult. compra");
+        dtmHerramientas.addColumn("Datos especificos");
+        tabla.setModel(dtmHerramientas);
+        //solo se puede seleccionar una fila a la vez
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        //al empezar dejo marcada la opcion de electrica
+        electricaRadioButton.setSelected(true);
     }
 
     {
@@ -61,83 +81,83 @@ public class Ventana {
      */
     private void $$$setupUI$$$() {
         panel1 = new JPanel();
-        panel1.setLayout(new FormLayout("fill:152px:noGrow,left:8dlu:noGrow,fill:109px:noGrow,left:11dlu:noGrow,fill:185px:noGrow", "center:d:noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow"));
+        panel1.setLayout(new FormLayout("fill:167px:noGrow,left:4dlu:noGrow,fill:255px:noGrow,left:4dlu:noGrow,fill:d:noGrow,left:4dlu:noGrow,fill:265px:noGrow,left:4dlu:noGrow,fill:d:noGrow", "center:max(d;4px):noGrow,top:4dlu:noGrow,center:d:noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:max(d;4px):noGrow,top:4dlu:noGrow,center:d:grow"));
+        panel1.setAutoscrolls(true);
+        panel1.setBackground(new Color(-2008039));
+        panel1.setFocusTraversalPolicyProvider(true);
         final JLabel label1 = new JLabel();
         label1.setText("Tipo Herramienta");
         CellConstraints cc = new CellConstraints();
-        panel1.add(label1, cc.xy(1, 1));
+        panel1.add(label1, cc.xy(1, 3));
         electricaRadioButton = new JRadioButton();
         electricaRadioButton.setText("Electrica");
-        panel1.add(electricaRadioButton, cc.xy(3, 1));
+        panel1.add(electricaRadioButton, cc.xy(3, 3));
         manualRadioButton = new JRadioButton();
         manualRadioButton.setText("Manual");
-        panel1.add(manualRadioButton, cc.xy(5, 1));
+        panel1.add(manualRadioButton, cc.xyw(5, 3, 3));
         final JLabel label2 = new JLabel();
         label2.setText("Nombre");
-        panel1.add(label2, cc.xy(1, 3));
+        panel1.add(label2, cc.xy(1, 5));
         nombreTxt = new JTextField();
-        panel1.add(nombreTxt, cc.xyw(3, 3, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
+        panel1.add(nombreTxt, cc.xy(3, 5, CellConstraints.FILL, CellConstraints.DEFAULT));
         final JLabel label3 = new JLabel();
-        label3.setText("Codigo");
-        panel1.add(label3, cc.xy(1, 5));
-        codigoTxt = new JTextField();
-        panel1.add(codigoTxt, cc.xyw(3, 5, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
-        final JLabel label4 = new JLabel();
-        label4.setText("Precio");
-        panel1.add(label4, cc.xy(1, 7));
+        label3.setText("Precio");
+        panel1.add(label3, cc.xy(1, 7));
         precioTxt = new JTextField();
-        panel1.add(precioTxt, cc.xyw(3, 7, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
+        panel1.add(precioTxt, cc.xy(3, 7, CellConstraints.FILL, CellConstraints.DEFAULT));
+        final JLabel label4 = new JLabel();
+        label4.setText("Codigo");
+        panel1.add(label4, cc.xy(5, 5));
+        codigoTxt = new JTextField();
+        panel1.add(codigoTxt, cc.xy(7, 5, CellConstraints.FILL, CellConstraints.DEFAULT));
         final JLabel label5 = new JLabel();
         label5.setText("Stock");
-        panel1.add(label5, cc.xy(1, 9));
+        panel1.add(label5, cc.xy(5, 7));
         stockTxt = new JTextField();
-        panel1.add(stockTxt, cc.xyw(3, 9, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
+        panel1.add(stockTxt, cc.xy(7, 7, CellConstraints.FILL, CellConstraints.DEFAULT));
         final JLabel label6 = new JLabel();
         label6.setText("Marca");
-        panel1.add(label6, cc.xy(1, 11));
+        panel1.add(label6, cc.xy(1, 9));
         marcaTxt = new JTextField();
-        panel1.add(marcaTxt, cc.xyw(3, 11, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
+        panel1.add(marcaTxt, cc.xy(3, 9, CellConstraints.FILL, CellConstraints.DEFAULT));
         final JLabel label7 = new JLabel();
         label7.setText("Fecha ultima compra");
-        panel1.add(label7, cc.xy(1, 13));
-        fechaUltCompraDPicker = new com.github.lgooddatepicker.components.DatePicker();
-        panel1.add(fechaUltCompraDPicker, cc.xyw(3, 13, 3));
-        datosEspecificosLbl = new JLabel();
-        datosEspecificosLbl.setText("Potencia");
-        panel1.add(datosEspecificosLbl, cc.xy(1, 15));
+        panel1.add(label7, cc.xy(5, 9));
+        fechaUltCompraDPicker = new DatePicker();
+        panel1.add(fechaUltCompraDPicker, cc.xy(7, 9));
+        potenciaLbl = new JLabel();
+        potenciaLbl.setText("Potencia");
+        panel1.add(potenciaLbl, cc.xy(1, 11));
         potenciaTxt = new JTextField();
-        panel1.add(potenciaTxt, cc.xyw(3, 15, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
-        inalambricaCheckBox = new JCheckBox();
-        inalambricaCheckBox.setText("Inalambrica");
-        panel1.add(inalambricaCheckBox, cc.xyw(3, 17, 3));
-        final JLabel label8 = new JLabel();
-        label8.setText("Material");
-        panel1.add(label8, cc.xy(1, 19));
+        panel1.add(potenciaTxt, cc.xy(3, 11, CellConstraints.FILL, CellConstraints.DEFAULT));
+        materialLbl = new JLabel();
+        materialLbl.setText("Material");
+        panel1.add(materialLbl, cc.xy(1, 13));
         materialTxt = new JTextField();
-        panel1.add(materialTxt, cc.xyw(3, 19, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
-        final JLabel label9 = new JLabel();
-        label9.setText("Tipo");
-        panel1.add(label9, cc.xy(1, 21));
-        tipoTxt = new JTextField();
-        panel1.add(tipoTxt, cc.xyw(3, 21, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
-        final JLabel label10 = new JLabel();
-        label10.setText("Numero");
-        panel1.add(label10, cc.xy(1, 23));
-        numeroTxt = new JTextField();
-        panel1.add(numeroTxt, cc.xyw(3, 23, 3, CellConstraints.FILL, CellConstraints.DEFAULT));
+        panel1.add(materialTxt, cc.xy(3, 13, CellConstraints.FILL, CellConstraints.DEFAULT));
         nuevoButton = new JButton();
         nuevoButton.setText("Nuevo");
-        panel1.add(nuevoButton, cc.xy(1, 25));
-        exportarButton = new JButton();
-        exportarButton.setText("Exportar");
-        panel1.add(exportarButton, cc.xy(1, 27));
+        panel1.add(nuevoButton, cc.xy(9, 5));
+        final JScrollPane scrollPane1 = new JScrollPane();
+        panel1.add(scrollPane1, cc.xyw(1, 15, 9, CellConstraints.FILL, CellConstraints.FILL));
+        tabla = new JTable();
+        scrollPane1.setViewportView(tabla);
         importarButton = new JButton();
         importarButton.setText("Importar");
-        panel1.add(importarButton, cc.xy(1, 29));
-        final JScrollPane scrollPane1 = new JScrollPane();
-        panel1.add(scrollPane1, cc.xywh(3, 25, 3, 5, CellConstraints.FILL, CellConstraints.FILL));
-        list1 = new JList();
-        scrollPane1.setViewportView(list1);
+        panel1.add(importarButton, cc.xy(9, 9));
+        modificarButton = new JButton();
+        modificarButton.setText("Modificar");
+        panel1.add(modificarButton, cc.xy(9, 7));
+        exportarButton = new JButton();
+        exportarButton.setText("Exportar");
+        panel1.add(exportarButton, cc.xy(9, 11));
+        inalambricaCheckBox = new JCheckBox();
+        inalambricaCheckBox.setText("Inalambrica");
+        panel1.add(inalambricaCheckBox, cc.xyw(5, 11, 3));
+        titulo = new JLabel();
+        titulo.setPreferredSize(new Dimension(206, 30));
+        titulo.setText("Herramientas de la ferretería");
+        panel1.add(titulo, cc.xyw(1, 1, 9, CellConstraints.CENTER, CellConstraints.DEFAULT));
         ButtonGroup buttonGroup;
         buttonGroup = new ButtonGroup();
         buttonGroup.add(electricaRadioButton);
