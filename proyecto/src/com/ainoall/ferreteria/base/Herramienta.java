@@ -9,6 +9,7 @@ public class Herramienta {
     private int stock;
     private String marca;
     private LocalDate fechaUltComprra;
+    private String observaciones;
 
     public Herramienta(){
 
@@ -69,5 +70,13 @@ public class Herramienta {
 
     public void setFechaUltComprra(LocalDate fechaUltComprra) {
         this.fechaUltComprra = fechaUltComprra;
+    }
+
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public void setObservaciones(String observaciones) {
+        this.observaciones = observaciones;
     }
 }

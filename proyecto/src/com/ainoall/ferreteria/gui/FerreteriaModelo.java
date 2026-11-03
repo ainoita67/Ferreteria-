@@ -31,33 +31,42 @@ public class FerreteriaModelo {
         return listaHerramientas;
     }
 
-    public void altaHerramientaElectrica(String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, int potencia, boolean inalambrica) {
+    public void altaHerramientaElectrica(String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, String observaciones, int potencia, boolean inalambrica) {
         HerramientaElectrica nuevaElectrica = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, inalambrica);
         nuevaElectrica.setFechaUltComprra(fechaUltCompra);
+        nuevaElectrica.setObservaciones(observaciones);
         listaHerramientas.add(nuevaElectrica);
     }
 
     public void altaHerramientaManual(String nombre, String codigo, float precio,
-                                      int stock, String marca, LocalDate fechaUltCompra,
+                                      int stock, String marca, LocalDate fechaUltCompra, String observaciones,
                                       String material) {
         HerramientaManual nuevaManual = new HerramientaManual(nombre, codigo, precio, stock, marca, material);
         nuevaManual.setFechaUltComprra(fechaUltCompra);
+        nuevaManual.setObservaciones(observaciones);
         listaHerramientas.add(nuevaManual);
     }
 
     //cambia la herramienta que esta en la posicion indicada por una nueva con los datos modificados
-    public void modificarHerramientaElectrica(int posicion, String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, int potencia, boolean inalambrica) {
+    public void modificarHerramientaElectrica(int posicion, String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, String observaciones, int potencia, boolean inalambrica) {
         HerramientaElectrica electricaModificada = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, inalambrica);
         electricaModificada.setFechaUltComprra(fechaUltCompra);
+        electricaModificada.setObservaciones(observaciones);
         listaHerramientas.set(posicion, electricaModificada);
     }
 
     public void modificarHerramientaManual(int posicion, String nombre, String codigo, float precio,
-                                           int stock, String marca, LocalDate fechaUltCompra,
+                                           int stock, String marca, LocalDate fechaUltCompra, String observaciones,
                                            String material) {
         HerramientaManual manualModificada = new HerramientaManual(nombre, codigo, precio, stock, marca, material);
         manualModificada.setFechaUltComprra(fechaUltCompra);
+        manualModificada.setObservaciones(observaciones);
         listaHerramientas.set(posicion, manualModificada);
+    }
+
+    //borra la herramienta que esta en la posicion indicada
+    public void eliminarHerramienta(int posicion) {
+        listaHerramientas.remove(posicion);
     }
 
     //igual que existeCodigo pero sin mirar la herramienta que estamos modificando
@@ -133,6 +142,11 @@ public class FerreteriaModelo {
             texto = documento.createTextNode(unaHerramienta.getFechaUltComprra().toString());
             nodoDatos.appendChild(texto);
 
+            nodoDatos = documento.createElement("observaciones");
+            nodoHerramienta.appendChild(nodoDatos);
+            texto = documento.createTextNode(unaHerramienta.getObservaciones());
+            nodoDatos.appendChild(texto);
+
             //ponemos los campos diferentes
             if (unaHerramienta instanceof HerramientaElectrica) {
                 nodoDatos = documento.createElement("potencia");
@@ -181,6 +195,7 @@ public class FerreteriaModelo {
                 nuevaElectrica.setStock(Integer.parseInt(leerDato(nodoHerramienta, "stock")));
                 nuevaElectrica.setMarca(leerDato(nodoHerramienta, "marca"));
                 nuevaElectrica.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
+                nuevaElectrica.setObservaciones(leerDato(nodoHerramienta, "observaciones"));
                 nuevaElectrica.setPotencia(Integer.parseInt(leerDato(nodoHerramienta, "potencia")));
                 nuevaElectrica.setInalambrica(Boolean.parseBoolean(leerDato(nodoHerramienta, "inalambrica")));
                 listaHerramientas.add(nuevaElectrica);
@@ -193,6 +208,7 @@ public class FerreteriaModelo {
                     nuevaManual.setStock(Integer.parseInt(leerDato(nodoHerramienta, "stock")));
                     nuevaManual.setMarca(leerDato(nodoHerramienta, "marca"));
                     nuevaManual.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
+                    nuevaManual.setObservaciones(leerDato(nodoHerramienta, "observaciones"));
                     nuevaManual.setMaterial(leerDato(nodoHerramienta, "material"));
                     listaHerramientas.add(nuevaManual);
                 }
@@ -202,7 +218,11 @@ public class FerreteriaModelo {
     }
 
     //devuelve el texto de la etiqueta que esta dentro de la herramienta, por ejemplo <nombre>Taladro</nombre> -> "Taladro"
+    //si la etiqueta no existe (por ejemplo un xml antiguo sin observaciones) devuelve un texto vacio
     private String leerDato(Element nodoHerramienta, String etiqueta) {
+        if (nodoHerramienta.getElementsByTagName(etiqueta).getLength() == 0) {
+            return "";
+        }
         return nodoHerramienta.getElementsByTagName(etiqueta).item(0).getTextContent();
     }
 }

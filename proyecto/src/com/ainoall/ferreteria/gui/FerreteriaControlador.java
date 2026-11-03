@@ -68,6 +68,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         vista.potenciaTxt.setText(null);
         vista.inalambricaCheckBox.setSelected(false);
         vista.materialTxt.setText(null);
+        vista.observacionesTxt.setText(null);
         vista.codigoTxt.requestFocus();
     }
 
@@ -115,6 +116,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
     private void addActionListener(ActionListener listener) {
         vista.nuevoButton.addActionListener(listener);
         vista.modificarButton.addActionListener(listener);
+        vista.eliminarButton.addActionListener(listener);
         vista.importarButton.addActionListener(listener);
         vista.exportarButton.addActionListener(listener);
         vista.electricaRadioButton.addActionListener(listener);
@@ -165,12 +167,12 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                     if (vista.electricaRadioButton.isSelected()) {
                         modelo.altaHerramientaElectrica(vista.nombreTxt.getText(), vista.codigoTxt.getText(),
                                 Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
-                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(), vista.observacionesTxt.getText(),
                                 Integer.parseInt(vista.potenciaTxt.getText()), vista.inalambricaCheckBox.isSelected());
                     } else {
                         modelo.altaHerramientaManual(vista.nombreTxt.getText(), vista.codigoTxt.getText(),
                                 Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
-                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(), vista.observacionesTxt.getText(),
                                 vista.materialTxt.getText());
                     }
                 } catch (NumberFormatException ex) {
@@ -200,12 +202,12 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                     if (vista.electricaRadioButton.isSelected()) {
                         modelo.modificarHerramientaElectrica(filaSeleccionada, vista.nombreTxt.getText(), vista.codigoTxt.getText(),
                                 Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
-                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(), vista.observacionesTxt.getText(),
                                 Integer.parseInt(vista.potenciaTxt.getText()), vista.inalambricaCheckBox.isSelected());
                     } else {
                         modelo.modificarHerramientaManual(filaSeleccionada, vista.nombreTxt.getText(), vista.codigoTxt.getText(),
                                 Float.parseFloat(vista.precioTxt.getText()), Integer.parseInt(vista.stockTxt.getText()),
-                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(),
+                                vista.marcaTxt.getText(), vista.fechaUltCompraDPicker.getDate(), vista.observacionesTxt.getText(),
                                 vista.materialTxt.getText());
                     }
                 } catch (NumberFormatException ex) {
@@ -214,6 +216,19 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                 }
                 limpiarCampos();
                 refrescar();
+                break;
+            case "Eliminar":
+                int filaEliminar = vista.tabla.getSelectedRow();
+                if (filaEliminar == -1) {
+                    Util.mensajeError("Selecciona en la tabla la herramienta que quieres eliminar");
+                    break;
+                }
+                int respuesta = Util.mensajeConfirmacion("¿Seguro que quieres eliminar la herramienta seleccionada?", "Eliminar");
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    modelo.eliminarHerramienta(filaEliminar);
+                    limpiarCampos();
+                    refrescar();
+                }
                 break;
             case "Importar":
                 JFileChooser selectorFichero = Util.crearSelectorFichero(ultimaRutaExportada, "Archivos XML", "xml");
@@ -281,6 +296,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
             vista.stockTxt.setText(String.valueOf(herramientaSeleccionada.getStock()));
             vista.marcaTxt.setText(herramientaSeleccionada.getMarca());
             vista.fechaUltCompraDPicker.setDate(herramientaSeleccionada.getFechaUltComprra());
+            vista.observacionesTxt.setText(herramientaSeleccionada.getObservaciones());
             if (herramientaSeleccionada instanceof HerramientaElectrica) {
                 vista.electricaRadioButton.doClick();
                 vista.potenciaTxt.setText(String.valueOf(((HerramientaElectrica) herramientaSeleccionada).getPotencia()));
