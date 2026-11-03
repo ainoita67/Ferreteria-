@@ -3,6 +3,7 @@ package com.ainoall.ferreteria.gui;
 import com.ainoall.ferreteria.base.Herramienta;
 import com.ainoall.ferreteria.base.HerramientaManual;
 import com.ainoall.ferreteria.base.HerramientaElectrica;
+import com.ainoall.ferreteria.base.HerramientaNeumatica;
 
 import org.w3c.dom.*;
 import org.xml.sax.SAXException;
@@ -31,8 +32,8 @@ public class FerreteriaModelo {
         return listaHerramientas;
     }
 
-    public void altaHerramientaElectrica(String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, String observaciones, int potencia, boolean inalambrica) {
-        HerramientaElectrica nuevaElectrica = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, inalambrica);
+    public void altaHerramientaElectrica(String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, String observaciones, int potencia, int voltaje, boolean inalambrica) {
+        HerramientaElectrica nuevaElectrica = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, voltaje, inalambrica);
         nuevaElectrica.setFechaUltComprra(fechaUltCompra);
         nuevaElectrica.setObservaciones(observaciones);
         listaHerramientas.add(nuevaElectrica);
@@ -40,16 +41,25 @@ public class FerreteriaModelo {
 
     public void altaHerramientaManual(String nombre, String codigo, float precio,
                                       int stock, String marca, LocalDate fechaUltCompra, String observaciones,
-                                      String material) {
-        HerramientaManual nuevaManual = new HerramientaManual(nombre, codigo, precio, stock, marca, material);
+                                      String material, float peso) {
+        HerramientaManual nuevaManual = new HerramientaManual(nombre, codigo, precio, stock, marca, material, peso);
         nuevaManual.setFechaUltComprra(fechaUltCompra);
         nuevaManual.setObservaciones(observaciones);
         listaHerramientas.add(nuevaManual);
     }
 
+    public void altaHerramientaNeumatica(String nombre, String codigo, float precio,
+                                         int stock, String marca, LocalDate fechaUltCompra, String observaciones,
+                                         float presionTrabajo, float consumoAire, boolean inalambrica) {
+        HerramientaNeumatica nuevaNeumatica = new HerramientaNeumatica(nombre, codigo, precio, stock, marca, presionTrabajo, consumoAire, inalambrica);
+        nuevaNeumatica.setFechaUltComprra(fechaUltCompra);
+        nuevaNeumatica.setObservaciones(observaciones);
+        listaHerramientas.add(nuevaNeumatica);
+    }
+
     //cambia la herramienta que esta en la posicion indicada por una nueva con los datos modificados
-    public void modificarHerramientaElectrica(int posicion, String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, String observaciones, int potencia, boolean inalambrica) {
-        HerramientaElectrica electricaModificada = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, inalambrica);
+    public void modificarHerramientaElectrica(int posicion, String nombre, String codigo, float precio, int stock, String marca, LocalDate fechaUltCompra, String observaciones, int potencia, int voltaje, boolean inalambrica) {
+        HerramientaElectrica electricaModificada = new HerramientaElectrica(nombre, codigo, precio, stock, marca, potencia, voltaje, inalambrica);
         electricaModificada.setFechaUltComprra(fechaUltCompra);
         electricaModificada.setObservaciones(observaciones);
         listaHerramientas.set(posicion, electricaModificada);
@@ -57,11 +67,20 @@ public class FerreteriaModelo {
 
     public void modificarHerramientaManual(int posicion, String nombre, String codigo, float precio,
                                            int stock, String marca, LocalDate fechaUltCompra, String observaciones,
-                                           String material) {
-        HerramientaManual manualModificada = new HerramientaManual(nombre, codigo, precio, stock, marca, material);
+                                           String material, float peso) {
+        HerramientaManual manualModificada = new HerramientaManual(nombre, codigo, precio, stock, marca, material, peso);
         manualModificada.setFechaUltComprra(fechaUltCompra);
         manualModificada.setObservaciones(observaciones);
         listaHerramientas.set(posicion, manualModificada);
+    }
+
+    public void modificarHerramientaNeumatica(int posicion, String nombre, String codigo, float precio,
+                                              int stock, String marca, LocalDate fechaUltCompra, String observaciones,
+                                              float presionTrabajo, float consumoAire, boolean inalambrica) {
+        HerramientaNeumatica neumaticaModificada = new HerramientaNeumatica(nombre, codigo, precio, stock, marca, presionTrabajo, consumoAire, inalambrica);
+        neumaticaModificada.setFechaUltComprra(fechaUltCompra);
+        neumaticaModificada.setObservaciones(observaciones);
+        listaHerramientas.set(posicion, neumaticaModificada);
     }
 
     //borra la herramienta que esta en la posicion indicada
@@ -103,11 +122,13 @@ public class FerreteriaModelo {
         Text texto = null;
 
         for (Herramienta unaHerramienta : listaHerramientas) {
-            //añadimos dentro de herramientas, electricas o manuales
+            //añadimos dentro de herramientas, electricas, manuales o neumaticas
             if (unaHerramienta instanceof HerramientaElectrica) {
                 nodoHerramienta = documento.createElement("HerramientaElectrica");
-            } else {
+            } else if (unaHerramienta instanceof HerramientaManual) {
                 nodoHerramienta = documento.createElement("HerramientaManual");
+            } else {
+                nodoHerramienta = documento.createElement("HerramientaNeumatica");
             }
             raiz.appendChild(nodoHerramienta);
 
@@ -154,14 +175,39 @@ public class FerreteriaModelo {
                 texto = documento.createTextNode(String.valueOf(((HerramientaElectrica) unaHerramienta).getPotencia()));
                 nodoDatos.appendChild(texto);
 
+                nodoDatos = documento.createElement("voltaje");
+                nodoHerramienta.appendChild(nodoDatos);
+                texto = documento.createTextNode(String.valueOf(((HerramientaElectrica) unaHerramienta).getVoltaje()));
+                nodoDatos.appendChild(texto);
+
                 nodoDatos = documento.createElement("inalambrica");
                 nodoHerramienta.appendChild(nodoDatos);
                 texto = documento.createTextNode(String.valueOf(((HerramientaElectrica) unaHerramienta).isInalambrica()));
                 nodoDatos.appendChild(texto);
-            } else {
+            } else if (unaHerramienta instanceof HerramientaManual) {
                 nodoDatos = documento.createElement("material");
                 nodoHerramienta.appendChild(nodoDatos);
                 texto = documento.createTextNode(((HerramientaManual) unaHerramienta).getMaterial());
+                nodoDatos.appendChild(texto);
+
+                nodoDatos = documento.createElement("peso");
+                nodoHerramienta.appendChild(nodoDatos);
+                texto = documento.createTextNode(String.valueOf(((HerramientaManual) unaHerramienta).getPeso()));
+                nodoDatos.appendChild(texto);
+            } else {
+                nodoDatos = documento.createElement("presiontrabajo");
+                nodoHerramienta.appendChild(nodoDatos);
+                texto = documento.createTextNode(String.valueOf(((HerramientaNeumatica) unaHerramienta).getPresionTrabajo()));
+                nodoDatos.appendChild(texto);
+
+                nodoDatos = documento.createElement("consumoaire");
+                nodoHerramienta.appendChild(nodoDatos);
+                texto = documento.createTextNode(String.valueOf(((HerramientaNeumatica) unaHerramienta).getConsumoAire()));
+                nodoDatos.appendChild(texto);
+
+                nodoDatos = documento.createElement("inalambrica");
+                nodoHerramienta.appendChild(nodoDatos);
+                texto = documento.createTextNode(String.valueOf(((HerramientaNeumatica) unaHerramienta).isInalambrica()));
                 nodoDatos.appendChild(texto);
             }
         }
@@ -177,6 +223,7 @@ public class FerreteriaModelo {
         listaHerramientas = new ArrayList<Herramienta>();
         HerramientaElectrica nuevaElectrica = null;
         HerramientaManual nuevaManual = null;
+        HerramientaNeumatica nuevaNeumatica = null;
 
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         DocumentBuilder builder = factory.newDocumentBuilder();
@@ -197,6 +244,7 @@ public class FerreteriaModelo {
                 nuevaElectrica.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
                 nuevaElectrica.setObservaciones(leerDato(nodoHerramienta, "observaciones"));
                 nuevaElectrica.setPotencia(Integer.parseInt(leerDato(nodoHerramienta, "potencia")));
+                nuevaElectrica.setVoltaje(Integer.parseInt(leerDato(nodoHerramienta, "voltaje")));
                 nuevaElectrica.setInalambrica(Boolean.parseBoolean(leerDato(nodoHerramienta, "inalambrica")));
                 listaHerramientas.add(nuevaElectrica);
             } else {
@@ -210,7 +258,23 @@ public class FerreteriaModelo {
                     nuevaManual.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
                     nuevaManual.setObservaciones(leerDato(nodoHerramienta, "observaciones"));
                     nuevaManual.setMaterial(leerDato(nodoHerramienta, "material"));
+                    nuevaManual.setPeso(Float.parseFloat(leerDato(nodoHerramienta, "peso")));
                     listaHerramientas.add(nuevaManual);
+                } else {
+                    if (nodoHerramienta.getTagName().equals("HerramientaNeumatica")) {
+                        nuevaNeumatica = new HerramientaNeumatica();
+                        nuevaNeumatica.setNombre(leerDato(nodoHerramienta, "nombre"));
+                        nuevaNeumatica.setCodigo(leerDato(nodoHerramienta, "codigo"));
+                        nuevaNeumatica.setPrecio(Float.parseFloat(leerDato(nodoHerramienta, "precio")));
+                        nuevaNeumatica.setStock(Integer.parseInt(leerDato(nodoHerramienta, "stock")));
+                        nuevaNeumatica.setMarca(leerDato(nodoHerramienta, "marca"));
+                        nuevaNeumatica.setFechaUltComprra(LocalDate.parse(leerDato(nodoHerramienta, "fechaultcompra")));
+                        nuevaNeumatica.setObservaciones(leerDato(nodoHerramienta, "observaciones"));
+                        nuevaNeumatica.setPresionTrabajo(Float.parseFloat(leerDato(nodoHerramienta, "presiontrabajo")));
+                        nuevaNeumatica.setConsumoAire(Float.parseFloat(leerDato(nodoHerramienta, "consumoaire")));
+                        nuevaNeumatica.setInalambrica(Boolean.parseBoolean(leerDato(nodoHerramienta, "inalambrica")));
+                        listaHerramientas.add(nuevaNeumatica);
+                    }
                 }
             }
 
