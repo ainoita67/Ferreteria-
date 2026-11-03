@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","url":"allpackages-index.html"},{"l":"com.ainoall.ferreteria"},{"l":"com.ainoall.ferreteria.base"},{"l":"com.ainoall.ferreteria.gui"},{"l":"util"}]

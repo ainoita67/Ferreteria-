@@ -18,10 +18,31 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.IOException;
 
+/**
+ * Controlador de la aplicación: une la vista con el modelo.
+ * <p>
+ * Añade Listeners a los botones y los radiobuttons de la ventana, la selección de filas de la tabla y el cierre de la ventana.
+ * Comprueba los datos del formulario antes de pasarlos al modelo y refresca la tabla después de cada cambio.
+ *
+ * @author ainoa lopez lizana
+ */
 public class FerreteriaControlador implements ActionListener, ListSelectionListener, WindowListener {
+    /**
+     * Ventana con el formulario y la tabla. Esta es una instancia de la clase creada en Ventana.java
+     */
     private Ventana vista;
+    /**
+     * Modelo con la lista de herramientas.
+     */
     private FerreteriaModelo modelo;
 
+    /**
+     *
+     * Constructor del controlador, registra los listeners en la vista y muestra los campos del tipo seleccionado.
+     *
+     * @param vista ventana de la aplicación
+     * @param modelo modelo con las herramientas
+     */
     public FerreteriaControlador(Ventana vista, FerreteriaModelo modelo) {
         this.vista = vista;
         this.modelo = modelo;
@@ -31,6 +52,13 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         mostrarCamposSegunTipo();
     }
 
+    /**
+     * Comprueba si falta algún dato obligatorio: los comunes y los del tipo de herramienta seleccionado.
+     * Las observaciones son opcionales.
+     * Se llama al crear o editar principalmente
+     *
+     * @return {@code true} si hay algún campo obligatorio vacío
+     */
     private boolean hayCamposVacios() {
         if (vista.nombreTxt.getText().isEmpty() ||
                 vista.codigoTxt.getText().isEmpty() ||
@@ -56,6 +84,9 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         return false;
     }
 
+    /**
+     * Vacía todos los campos del formulario y pone el cursor en el código.
+     */
     private void limpiarCampos() {
         vista.nombreTxt.setText(null);
         vista.codigoTxt.setText(null);
@@ -74,8 +105,14 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         vista.codigoTxt.requestFocus();
     }
 
-    //electrica -> potencia y voltaje, manual -> material y peso, neumatica -> presion de trabajo y consumo de aire
-    //inalambrica solo se ve en electrica y neumatica
+    /**
+     * Muestra solo los campos del tipo de herramienta seleccionado:
+     * <ul>
+     * <li>Eléctrica: potencia, voltaje e inalámbrica.</li>
+     * <li>Manual: material y peso.</li>
+     * <li>Neumática: presión de trabajo, consumo de aire e inalámbrica.</li>
+     * </ul>
+     */
     private void mostrarCamposSegunTipo() {
         boolean esElectrica = vista.electricaRadioButton.isSelected();
         boolean esManual = vista.manualRadioButton.isSelected();
@@ -95,7 +132,12 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         vista.inalambricaCheckBox.setVisible(esElectrica || esNeumatica);
     }
 
-    //devuelve el nombre de los campos propios del tipo seleccionado, para el mensaje de error
+    /**
+     * Devuelve el nombre de los campos que deberia tener del tipo seleccionado.
+     * Se usa en el mensaje de error cuando faltan campos por rellenar.
+     *
+     * @return los nombres de los campos, uno por línea
+     */
     private String campoEspecifico() {
         if (vista.electricaRadioButton.isSelected()) {
             return "Potencia\nVoltaje";
@@ -106,32 +148,40 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         }
     }
 
+    /**
+     * Vuelve a llenar la tabla con las herramientas del modelo, en el mismo orden que la lista.
+     */
     public void refrescar() {
         //borro todas las filas y las vuelvo a añadir desde el array
         vista.dtmHerramientas.setRowCount(0);
-        for (Herramienta unaHerramienta : modelo.obtenerHerramientas()) {
+        for (Herramienta herramienta : modelo.obtenerHerramientas()) {
             String tipo;
             String datosEspecificos;
-            if (unaHerramienta instanceof HerramientaElectrica) {
-                HerramientaElectrica electrica = (HerramientaElectrica) unaHerramienta;
+            if (herramienta instanceof HerramientaElectrica) {
+                HerramientaElectrica electrica = (HerramientaElectrica) herramienta;
                 tipo = "Electrica";
                 datosEspecificos = electrica.getPotencia() + "W, " + electrica.getVoltaje() + "V, " + electrica.cable();
-            } else if (unaHerramienta instanceof HerramientaManual) {
-                HerramientaManual manual = (HerramientaManual) unaHerramienta;
+            } else if (herramienta instanceof HerramientaManual) {
+                HerramientaManual manual = (HerramientaManual) herramienta;
                 tipo = "Manual";
                 datosEspecificos = manual.getMaterial() + ", " + manual.getPeso() + "kg";
             } else {
-                HerramientaNeumatica neumatica = (HerramientaNeumatica) unaHerramienta;
+                HerramientaNeumatica neumatica = (HerramientaNeumatica) herramienta;
                 tipo = "Neumatica";
                 datosEspecificos = neumatica.getPresionTrabajo() + "bar, " + neumatica.getConsumoAire() + "l/min, " + neumatica.cable();
             }
-            Object[] fila = {tipo, unaHerramienta.getCodigo(), unaHerramienta.getNombre(),
-                    unaHerramienta.getMarca(), unaHerramienta.getPrecio(), unaHerramienta.getStock(),
-                    unaHerramienta.getFechaUltComprra(), datosEspecificos};
+            Object[] fila = {tipo, herramienta.getCodigo(), herramienta.getNombre(),
+                    herramienta.getMarca(), herramienta.getPrecio(), herramienta.getStock(),
+                    herramienta.getFechaUltComprra(), datosEspecificos};
             vista.dtmHerramientas.addRow(fila);
         }
     }
 
+    /**
+     * Registra el listener en los botones y en los radiobuttons de tipo para ñhacerlo de golpe y no uno por uno.
+     *
+     * @param listener el que atiende las pulsaciones
+     */
     private void addActionListener(ActionListener listener) {
         vista.nuevoButton.addActionListener(listener);
         vista.modificarButton.addActionListener(listener);
@@ -144,14 +194,37 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         vista.neumaticaRadioButton.addActionListener(listener);
     }
 
+    /**
+     * Registra el listener de selección de filas de la tabla.
+     *
+     * @param listener el que atiende los cambios de selección
+     */
     private void addListSelectionListener(ListSelectionListener listener) {
         vista.tabla.getSelectionModel().addListSelectionListener(listener);
     }
 
+    /**
+     * Registra el listener de eventos de la ventana.
+     *
+     * @param listener el que atiende el cierre de la ventana
+     */
     private void addWindowListener(WindowListener listener) {
         vista.frame.addWindowListener(listener);
     }
 
+    /**
+     * Gestiona la pulsación de los botones y de los radiobuttons, según su texto:
+     * <ul>
+     * <li><b>Nuevo</b>: comprueba los datos y añade la herramienta.</li>
+     * <li><b>Modificar</b>: cambia la herramienta seleccionada en la tabla.</li>
+     * <li><b>Eliminar</b>: borra la herramienta seleccionada después de pedir confirmación.</li>
+     * <li><b>Vender</b>: pide las unidades vendidas, comprueba el stock y lo descuenta.</li>
+     * <li><b>Importar</b> / <b>Exportar</b>: carga o guarda las herramientas en un fichero XML.</li>
+     * <li><b>Electrica</b> / <b>Manual</b> / <b>Neumatica</b>: muestra los campos de ese tipo.</li>
+     * </ul>
+     *
+     * @param e evento con el texto del botón pulsado
+     */
     @Override
     public void actionPerformed(ActionEvent e) {
         String actionCommand = e.getActionCommand();
@@ -314,6 +387,11 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
     }
 
 
+    /**
+     * Pide confirmación antes de cerrar la aplicación.
+     *
+     * @param e evento de cierre de la ventana
+     */
     @Override
     public void windowClosing(WindowEvent e) {
         int resp = Util.mensajeConfirmacion("Deseas cerrar la ventana", "Salir");
@@ -323,6 +401,12 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
     }
 
 
+    /**
+     * Al pulsar una fila de la tabla rellena el formulario con los datos de esa herramienta
+     * y marca el radiobutton de su tipo.
+     *
+     * @param e evento de cambio de selección
+     */
     @Override
     public void valueChanged(ListSelectionEvent e) {
         int filaSeleccionada = vista.tabla.getSelectedRow();
@@ -354,32 +438,61 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         }
     }
 
-    //no los uso
+    /**
+     * No se usa.
+     *
+     * @param e evento de la ventana
+     */
     @Override
     public void windowOpened(WindowEvent e) {
 
     }
 
+    /**
+     * No se usa.
+     *
+     * @param e evento de la ventana
+     */
     @Override
     public void windowIconified(WindowEvent e) {
 
     }
 
+    /**
+     * No se usa.
+     *
+     * @param e evento de la ventana
+     */
     @Override
     public void windowDeiconified(WindowEvent e) {
 
     }
 
+    /**
+     * No se usa.
+     *
+     * @param e evento de la ventana
+     */
     @Override
     public void windowActivated(WindowEvent e) {
 
     }
 
+    /**
+     * No se usa.
+     *
+     * @param e evento de la ventana
+     */
     @Override
     public void windowDeactivated(WindowEvent e) {
 
     }
 
+    /**
+     * No se usa.
+     *
+     * @param e evento de la ventana
+     */
     @Override
     public void windowClosed(WindowEvent e) {
 

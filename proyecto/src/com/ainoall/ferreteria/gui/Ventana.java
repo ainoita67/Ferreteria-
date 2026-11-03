@@ -5,22 +5,21 @@ import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.plaf.FontUIResource;
-import javax.swing.plaf.basic.BasicButtonUI;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.text.StyleContext;
 import java.awt.*;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
+/**
+ * Vista de la aplicación: la ventana con el formulario, los botones y la tabla de herramientas.
+ * <p>
+ * Esta clase solo crea la ventana, prepara la tabla y da el aspecto que el diseñador de intelllij deja.
+ * Los componentes son públicos para que el controlador pueda leerlos y modificarlos.
+ *
+ * @author ainoa lopez lizana
+ */
 public class Ventana {
     private JPanel panel1;
     public JRadioButton electricaRadioButton;
@@ -61,17 +60,12 @@ public class Ventana {
     private JPanel botoneraPanel;
     private JPanel tablaPanel;
 
-    //colores que uso desde el codigo (los demas estan puestos en el formulario)
-    private static final Color NARANJA = new Color(0xE15C19);
-    private static final Color NARANJA_CLARO = new Color(0xFBE3D5);
-    private static final Color BORDE = new Color(0xDDD3C9);
-    private static final Color TEXTO = new Color(0x2B2724);
-    private static final Color FILA_ALTERNA = new Color(0xFCF8F4);
-    private static final Color CABECERA_TABLA = new Color(0x3A3430);
-
     public JFrame frame;
     public DefaultTableModel dtmHerramientas;
 
+    /**
+     * Crea la ventana, prepara los componentes y la muestra centrada en la pantalla.
+     */
     public Ventana() {
         frame = new JFrame("FerreteriaMVC");
         frame.setContentPane(panel1);
@@ -82,6 +76,9 @@ public class Ventana {
         frame.setVisible(true);
     }
 
+    /**
+     * Prepara la tabla (columnas, no editable, una fila seleccionada a la vez), marca el tipo eléctrica.
+     */
     public void initComponents() {
         //modelo de la tabla, sobreescribo isCellEditable para que no se pueda escribir en las celdas
         dtmHerramientas = new DefaultTableModel() {
@@ -103,189 +100,6 @@ public class Ventana {
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         //al empezar dejo marcada la opcion de electrica
         electricaRadioButton.setSelected(true);
-        darEstilo();
-    }
-
-    //lo que el diseñador de formularios no deja hacer: botones redondeados, bordes de los campos y la tabla
-    private void darEstilo() {
-        //las tarjetas llevan una linea fina alrededor del titulo y el margen que vienen del formulario
-        JPanel[] tarjetas = {datosPanel, especificosPanel, observacionesPanel, botoneraPanel, tablaPanel};
-        for (JPanel tarjeta : tarjetas) {
-            tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(BORDE, 1, true), tarjeta.getBorder()));
-        }
-
-        JTextField[] campos = {nombreTxt, codigoTxt, precioTxt, stockTxt, marcaTxt, potenciaTxt, voltajeTxt,
-                materialTxt, pesoTxt, presionTrabajoTxt, consumoAireTxt,
-                fechaUltCompraDPicker.getComponentDateTextField()};
-        for (JTextField campo : campos) {
-            estiloCampo(campo, campo);
-        }
-        observacionesTxt.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
-        estiloCampo(observacionesTxt, (JComponent) SwingUtilities.getAncestorOfClass(JScrollPane.class, observacionesTxt));
-
-        JButton[] botones = {nuevoButton, modificarButton, eliminarButton, venderButton, importarButton, exportarButton};
-        for (JButton boton : botones) {
-            estiloBoton(boton);
-        }
-        JButton botonCalendario = fechaUltCompraDPicker.getComponentToggleCalendarButton();
-        botonCalendario.setBackground(NARANJA);
-        botonCalendario.setForeground(Color.WHITE);
-        estiloBoton(botonCalendario);
-        botonCalendario.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
-
-        AbstractButton[] opciones = {electricaRadioButton, manualRadioButton, neumaticaRadioButton, inalambricaCheckBox};
-        for (AbstractButton opcion : opciones) {
-            opcion.setFocusPainted(false);
-            opcion.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        }
-
-        estiloTabla();
-    }
-
-    //borde suave con margen interior que se pone naranja mientras se escribe
-    private void estiloCampo(JComponent campo, JComponent conBorde) {
-        Border normal = BorderFactory.createLineBorder(BORDE, 1, true);
-        Border activo = BorderFactory.createLineBorder(NARANJA, 1, true);
-        if (campo == conBorde) {
-            Border margen = BorderFactory.createEmptyBorder(5, 8, 5, 8);
-            normal = BorderFactory.createCompoundBorder(normal, margen);
-            activo = BorderFactory.createCompoundBorder(activo, margen);
-        }
-        final Border bordeNormal = normal;
-        final Border bordeActivo = activo;
-        conBorde.setBorder(bordeNormal);
-        campo.addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusGained(FocusEvent e) {
-                conBorde.setBorder(bordeActivo);
-            }
-
-            @Override
-            public void focusLost(FocusEvent e) {
-                conBorde.setBorder(bordeNormal);
-            }
-        });
-    }
-
-    //boton plano y redondeado con el color que tiene en el formulario, mas oscuro al pasar el raton
-    private void estiloBoton(JButton boton) {
-        Color color = boton.getBackground();
-        boolean blanco = color.equals(Color.WHITE);
-        Color colorEncima = blanco ? NARANJA_CLARO : color.darker();
-        boton.setUI(new BasicButtonUI() {
-            @Override
-            public void update(Graphics g, JComponent c) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(c.getBackground());
-                g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 10, 10);
-                if (blanco) {
-                    g2.setColor(NARANJA);
-                    g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 10, 10);
-                }
-                g2.dispose();
-                paint(g, c);
-            }
-        });
-        boton.setOpaque(false);
-        boton.setFocusPainted(false);
-        boton.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        boton.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                boton.setBackground(colorEncima);
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                boton.setBackground(color);
-            }
-        });
-    }
-
-    private void estiloTabla() {
-        tabla.setRowHeight(30);
-        tabla.setShowVerticalLines(false);
-        tabla.setGridColor(new Color(0xEFE7DF));
-        tabla.setIntercellSpacing(new Dimension(0, 1));
-        tabla.setSelectionBackground(NARANJA_CLARO);
-        tabla.setSelectionForeground(TEXTO);
-        tabla.setFillsViewportHeight(true);
-        tabla.setPreferredScrollableViewportSize(new Dimension(800, 240));
-        tabla.getTableHeader().setReorderingAllowed(false);
-        tabla.getTableHeader().setPreferredSize(new Dimension(0, 34));
-        tabla.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object valor, boolean seleccionada,
-                                                           boolean foco, int fila, int columna) {
-                super.getTableCellRendererComponent(t, valor, seleccionada, foco, fila, columna);
-                setFont(getFont().deriveFont(Font.BOLD));
-                setForeground(Color.WHITE);
-                setBackground(CABECERA_TABLA);
-                setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
-                return this;
-            }
-        });
-        tabla.setDefaultRenderer(Object.class, new RenderCelda());
-        tabla.getParent().setBackground(Color.WHITE);
-
-        int[] anchos = {90, 70, 170, 130, 100, 60, 130, 230};
-        for (int i = 0; i < anchos.length; i++) {
-            tabla.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
-        }
-    }
-
-    //como se ve cada celda: filas alternas, precio en euros, fecha dd/mm/aaaa,
-    //el tipo con su color y el stock en rojo cuando quedan pocas unidades.
-    //solo cambia lo que se ve, los datos de la tabla son los mismos
-    private static class RenderCelda extends DefaultTableCellRenderer {
-        private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object valor, boolean seleccionada,
-                                                       boolean foco, int fila, int columna) {
-            Object texto = valor;
-            if (valor instanceof Float) {
-                texto = String.format("%.2f €", (Float) valor);
-            } else if (valor instanceof LocalDate) {
-                texto = ((LocalDate) valor).format(FORMATO_FECHA);
-            }
-            super.getTableCellRendererComponent(t, texto, seleccionada, false, fila, columna);
-            setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
-            setFont(t.getFont());
-            setForeground(TEXTO);
-            if (!seleccionada) {
-                setBackground(fila % 2 == 0 ? Color.WHITE : FILA_ALTERNA);
-            }
-            setHorizontalAlignment(valor instanceof Number ? SwingConstants.RIGHT : SwingConstants.LEFT);
-
-            String columnaNombre = t.getColumnName(columna);
-            if (columnaNombre.equals("Tipo") && valor != null) {
-                setFont(t.getFont().deriveFont(Font.BOLD));
-                switch (valor.toString()) {
-                    case "Electrica":
-                        setForeground(new Color(0x2D6CDF));
-                        break;
-                    case "Manual":
-                        setForeground(new Color(0x8A5A2B));
-                        break;
-                    case "Neumatica":
-                        setForeground(new Color(0x16867A));
-                        break;
-                }
-            } else if (columnaNombre.equals("Stock") && valor instanceof Integer) {
-                int stock = (Integer) valor;
-                if (stock == 0) {
-                    setFont(t.getFont().deriveFont(Font.BOLD));
-                    setForeground(new Color(0xC0392B));
-                } else if (stock <= 3) {
-                    setForeground(new Color(0xB8470F));
-                }
-            }
-            return this;
-        }
     }
 
     {
