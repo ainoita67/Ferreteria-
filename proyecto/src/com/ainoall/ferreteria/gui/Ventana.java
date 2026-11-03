@@ -37,6 +37,7 @@ public class Ventana {
     public JButton modificarButton;
     public JButton eliminarButton;
     public JButton exportarButton;
+    public JButton venderButton;
     public JButton importarButton;
     public JTable tabla;
     private JLabel titulo;
@@ -192,6 +193,9 @@ public class Ventana {
         eliminarButton = new JButton();
         eliminarButton.setText("Eliminar");
         panel1.add(eliminarButton, cc.xy(9, 9));
+        venderButton = new JButton();
+        venderButton.setText("Vender");
+        panel1.add(venderButton, cc.xy(9, 15));
         exportarButton = new JButton();
         exportarButton.setText("Exportar");
         panel1.add(exportarButton, cc.xy(9, 13));

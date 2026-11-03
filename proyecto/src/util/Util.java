@@ -15,6 +15,22 @@ public class Util {
                 titulo,JOptionPane.YES_NO_OPTION);
     }
 
+    //ventana para la venta: muestra las unidades disponibles y pide las vendidas
+    //devuelve lo que se ha escrito, o null si se cancela
+    public static String pedirUnidadesVendidas(String nombreHerramienta, int unidadesDisponibles) {
+        JTextField unidadesTxt = new JTextField(10);
+        Object[] contenido = {"Herramienta: " + nombreHerramienta,
+                "Unidades disponibles: " + unidadesDisponibles,
+                "Unidades vendidas:", unidadesTxt};
+        Object[] botones = {"Confirmar", "Cancelar"};
+        int opcion = JOptionPane.showOptionDialog(null, contenido, "Vender",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE, null, botones, botones[0]);
+        if (opcion != 0) {
+            return null;
+        }
+        return unidadesTxt.getText();
+    }
+
     public static JFileChooser crearSelectorFichero(File rutaDefecto,
                                                     String tipoArchivos, String extension) {
         JFileChooser selectorFichero= new JFileChooser();

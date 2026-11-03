@@ -83,6 +83,18 @@ public class FerreteriaModelo {
         listaHerramientas.set(posicion, neumaticaModificada);
     }
 
+    //resta las unidades vendidas del stock y pone la fecha de hoy como ultima compra
+    //devuelve false si no hay stock suficiente y entonces no cambia nada
+    public boolean venderHerramienta(int posicion, int unidades) {
+        Herramienta herramientaVendida = listaHerramientas.get(posicion);
+        if (unidades > herramientaVendida.getStock()) {
+            return false;
+        }
+        herramientaVendida.setStock(herramientaVendida.getStock() - unidades);
+        herramientaVendida.setFechaUltComprra(LocalDate.now());
+        return true;
+    }
+
     //borra la herramienta que esta en la posicion indicada
     public void eliminarHerramienta(int posicion) {
         listaHerramientas.remove(posicion);

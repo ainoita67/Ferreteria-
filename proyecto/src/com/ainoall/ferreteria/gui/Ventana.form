@@ -356,6 +356,15 @@
           <text value="Eliminar"/>
         </properties>
       </component>
+      <component id="b0010" class="javax.swing.JButton" binding="venderButton" default-binding="true">
+        <constraints>
+          <grid row="14" column="8" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+          <forms/>
+        </constraints>
+        <properties>
+          <text value="Vender"/>
+        </properties>
+      </component>
       <component id="10a22" class="javax.swing.JButton" binding="exportarButton" default-binding="true">
         <constraints>
           <grid row="12" column="8" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>

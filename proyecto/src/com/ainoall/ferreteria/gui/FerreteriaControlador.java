@@ -138,6 +138,7 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
         vista.eliminarButton.addActionListener(listener);
         vista.importarButton.addActionListener(listener);
         vista.exportarButton.addActionListener(listener);
+        vista.venderButton.addActionListener(listener);
         vista.electricaRadioButton.addActionListener(listener);
         vista.manualRadioButton.addActionListener(listener);
         vista.neumaticaRadioButton.addActionListener(listener);
@@ -243,6 +244,36 @@ public class FerreteriaControlador implements ActionListener, ListSelectionListe
                     limpiarCampos();
                     refrescar();
                 }
+                break;
+            case "Vender":
+                int filaVender = vista.tabla.getSelectedRow();
+                if (filaVender == -1) {
+                    Util.mensajeError("Selecciona en la tabla la herramienta que quieres vender");
+                    break;
+                }
+                Herramienta herramientaVender = modelo.obtenerHerramientas().get(filaVender);
+                String textoUnidades = Util.pedirUnidadesVendidas(herramientaVender.getNombre(), herramientaVender.getStock());
+                //si le da a cancelar o cierra la ventana no hago nada
+                if (textoUnidades == null) {
+                    break;
+                }
+                int unidadesVendidas;
+                try {
+                    unidadesVendidas = Integer.parseInt(textoUnidades.trim());
+                } catch (NumberFormatException ex) {
+                    Util.mensajeError("Las unidades vendidas tienen que ser un numero entero");
+                    break;
+                }
+                if (unidadesVendidas <= 0) {
+                    Util.mensajeError("Las unidades vendidas tienen que ser mayor que 0");
+                    break;
+                }
+                if (!modelo.venderHerramienta(filaVender, unidadesVendidas)) {
+                    Util.mensajeError("No hay suficiente stock. Solo quedan " + herramientaVender.getStock() + " unidades");
+                    break;
+                }
+                limpiarCampos();
+                refrescar();
                 break;
             case "Importar":
                 JFileChooser selectorFichero = Util.crearSelectorFichero(null, "Archivos XML", "xml");
