@@ -1,3 +1,3 @@
 Manifest-Version: 1.0
-Main-Class: com.ainoall.ferreteria.Principal
+Main-Class: main.Principal
 
