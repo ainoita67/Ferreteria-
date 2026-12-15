@@ -606,8 +606,13 @@
         </children>
       </grid>
       <grid id="c0007" binding="tablaPanel" layout-manager="FormLayout">
+        <rowspec value="center:d:noGrow"/>
+        <rowspec value="top:4dlu:noGrow"/>
         <rowspec value="fill:d:grow"/>
-        <colspec value="fill:d:grow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:220px:noGrow"/>
+        <colspec value="left:d:grow"/>
         <constraints>
           <grid row="6" column="0" row-span="1" col-span="7" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
           <forms/>
@@ -621,9 +626,29 @@
           <title-color color="-4700401"/>
         </border>
         <children>
+          <component id="b0001" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Buscar por nombre"/>
+              <font style="1"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="b0002" class="javax.swing.JTextField" binding="txtBuscar">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <columns value="10"/>
+            </properties>
+          </component>
           <scrollpane id="165c1">
             <constraints>
-              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <grid row="2" column="0" row-span="1" col-span="4" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
               <forms/>
             </constraints>
             <properties/>

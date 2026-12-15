@@ -9,6 +9,8 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.IOException;
@@ -17,7 +19,7 @@ import java.util.ArrayList;
 
 //une la vista con el modelo: con el formulario crea objetos Producto y se los pasa al modelo,
 //y la tabla se llena con la lista de productos que devuelve el modelo
-public class Controlador implements ActionListener, ListSelectionListener, WindowListener {
+public class Controlador implements ActionListener, ListSelectionListener, WindowListener, KeyListener {
     private Modelo modelo;
     private Vista vista;
     private ArrayList<Producto> listaProductos;
@@ -31,6 +33,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         addActionListeners(this);
         addListSelectionListeners(this);
         addWindowListeners(this);
+        addKeyListeners(this);
         refrescarTodo();
         borrarCamposProductos();
     }
@@ -78,6 +81,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.btnProductosModificar.setEnabled(activar);
         vista.btnProductosEliminar.setEnabled(activar);
         vista.itemCrearDatosEjemplo.setEnabled(activar);
+        vista.txtBuscar.setEnabled(activar);
     }
 
     //la usan la opción Salir del menú y la X de la ventana
@@ -114,6 +118,11 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.addWindowListener(listener);
     }
 
+    //el buscador avisa cada vez que se suelta una tecla, para filtrar la tabla mientras se escribe
+    private void addKeyListeners(KeyListener listener) {
+        vista.txtBuscar.addKeyListener(listener);
+    }
+
     // REFRESCAR TABLAS Y SELECTS
 
     private void refrescarTodo() {
@@ -143,7 +152,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
     private void refrescarProductos() {
         try {
-            listaProductos = modelo.consultarProductos(listaCategorias, listaProveedores);
+            listaProductos = modelo.consultarProductos(listaCategorias, listaProveedores, vista.txtBuscar.getText());
         } catch (SQLException e) {
             e.printStackTrace();
             return;
@@ -168,7 +177,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     Util.formatearDecimal(producto.getPrecioVenta()) + " €",
                     producto.getOferta() + " %",
                     Util.formatearDecimal(producto.precioConOferta()) + " €",
-                    producto.getStock() + " " + producto.getUnidadMedida(),
+                    producto.getStock() + " " + textoUnidad(producto.getUnidadMedida()),
                     reponer,
                     activo};
             vista.dtmProductos.addRow(fila);
@@ -211,6 +220,48 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.chkActivo.setSelected(true);
         vista.txtObservaciones.setText("");
         vista.txtNombre.requestFocus();
+    }
+
+    //texto de la unidad en la columna Stock; vale para una o para varias ("1 caja/s", "12 caja/s")
+    private String textoUnidad(String unidad) {
+        switch (unidad) {
+            case "unidad":
+                return "unidad/es";
+            case "caja":
+                return "caja/s";
+            case "paquete":
+                return "paquete/s";
+            case "metro":
+                return "metro/s";
+        }
+        return unidad;
+    }
+
+    //comprueba los números que la base de datos no acepta, para dar un mensaje concreto de cada uno.
+    //devuelve true si están bien; si no, enseña el error y devuelve false
+    private boolean comprobarNumerosProducto(Producto producto) {
+        if (producto.getPrecioCompra() < 0 || producto.getPrecioVenta() < 0) {
+            Util.mensajeError("Los precios no pueden ser negativos");
+            return false;
+        }
+        if (producto.getOferta() < 0 || producto.getOferta() > 100) {
+            Util.mensajeError("La oferta tiene que estar entre 0 y 100");
+            return false;
+        }
+        if (producto.getStock() < 0 || producto.getStockMinimo() < 0) {
+            Util.mensajeError("El stock y el stock mínimo no pueden ser negativos");
+            return false;
+        }
+        //contenido y peso pueden estar vacíos (null); solo se comprueban si se han escrito
+        if (producto.getContenido() != null && producto.getContenido() <= 0) {
+            Util.mensajeError("El contenido tiene que ser mayor que 0");
+            return false;
+        }
+        if (producto.getPeso() != null && producto.getPeso() < 0) {
+            Util.mensajeError("El peso no puede ser negativo");
+            return false;
+        }
+        return true;
     }
 
     //el producto sale sin id, lo pone la base de datos al guardarlo.
@@ -328,14 +379,17 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 }
                 try {
                     Producto productoNuevo = crearProductoDelFormulario();
+                    if (!comprobarNumerosProducto(productoNuevo)) {
+                        break;
+                    }
                     modelo.insertarProducto(productoNuevo);
                 } catch (NumberFormatException ex) {
                     Util.mensajeError("Los precios y el peso tienen que ser numeros.\n" +
                             "Contenido, oferta y stock tienen que ser numeros enteros");
                     break;
                 } catch (SQLException ex) {
-                    Util.mensajeError("No se ha podido guardar el producto.\n" +
-                            "La oferta tiene que estar entre 0 y 100 y los precios, el contenido y el stock no pueden ser negativos");
+                    //aquí solo llegan errores raros, los números ya se han comprobado antes
+                    Util.mensajeError("No se ha podido guardar el producto");
                     ex.printStackTrace();
                     break;
                 }
@@ -357,14 +411,17 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     Producto productoModificado = crearProductoDelFormulario();
                     //el producto nuevo no tiene id, le pongo el del producto seleccionado para que se cambie ese
                     productoModificado.setId(listaProductos.get(filaModificar).getId());
+                    if (!comprobarNumerosProducto(productoModificado)) {
+                        break;
+                    }
                     modelo.modificarProducto(productoModificado);
                 } catch (NumberFormatException ex) {
                     Util.mensajeError("Los precios y el peso tienen que ser numeros.\n" +
                             "Contenido, oferta y stock tienen que ser numeros enteros");
                     break;
                 } catch (SQLException ex) {
-                    Util.mensajeError("No se ha podido modificar el producto.\n" +
-                            "La oferta tiene que estar entre 0 y 100 y los precios, el contenido y el stock no pueden ser negativos");
+                    //aquí solo llegan errores raros, los números ya se han comprobado antes
+                    Util.mensajeError("No se ha podido modificar el producto");
                     ex.printStackTrace();
                     break;
                 }
@@ -436,6 +493,23 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
     @Override
     public void windowClosed(WindowEvent e) {
+
+    }
+
+    //al soltar una tecla en el buscador se vuelve a llenar la tabla solo con los que coinciden
+    @Override
+    public void keyReleased(KeyEvent e) {
+        refrescarProductos();
+    }
+
+    //estos métodos los obliga a tener KeyListener, pero no se usan
+    @Override
+    public void keyTyped(KeyEvent e) {
+
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
 
     }
 }

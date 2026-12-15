@@ -39,6 +39,7 @@ public class Vista extends JFrame {
     JButton btnProductosModificar;
     JButton btnProductosEliminar;
     JTable productosTabla;
+    JTextField txtBuscar;
     private JLabel titulo;
     private JPanel cabeceraPanel;
     private JPanel datosPanel;
@@ -136,6 +137,11 @@ public class Vista extends JFrame {
         dtmProductos.addColumn("Activo");
         this.productosTabla.setModel(dtmProductos);
         this.productosTabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        //ancho de cada columna: las cortas estrechas y más sitio para los textos largos
+        int[] anchos = {40, 230, 160, 110, 200, 75, 55, 85, 100, 65, 55};
+        for (int i = 0; i < anchos.length; i++) {
+            this.productosTabla.getColumnModel().getColumn(i).setPreferredWidth(anchos[i]);
+        }
         //la tabla enseña siempre 14 filas; si hay más productos aparece la barra para bajar
         this.productosTabla.setPreferredScrollableViewportSize(
                 new Dimension(this.productosTabla.getPreferredScrollableViewportSize().width,
@@ -392,12 +398,21 @@ public class Vista extends JFrame {
         btnProductosEliminar.setText("Eliminar");
         botoneraPanel.add(btnProductosEliminar, cc.xy(1, 5));
         tablaPanel = new JPanel();
-        tablaPanel.setLayout(new FormLayout("fill:d:grow", "fill:d:grow"));
+        tablaPanel.setLayout(new FormLayout("fill:d:noGrow,left:6dlu:noGrow,fill:220px:noGrow,left:d:grow", "center:d:noGrow,top:4dlu:noGrow,fill:d:grow"));
         tablaPanel.setBackground(new Color(-1));
         JPanelProductos.add(tablaPanel, cc.xyw(1, 7, 7));
         tablaPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(4, 14, 14, 14), "Productos", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, this.$$$getFont$$$(null, Font.BOLD, 14, tablaPanel.getFont()), new Color(-4700401)));
+        final JLabel label18 = new JLabel();
+        Font label18Font = this.$$$getFont$$$(null, Font.BOLD, -1, label18.getFont());
+        if (label18Font != null) label18.setFont(label18Font);
+        label18.setForeground(new Color(-9542048));
+        label18.setText("Buscar por nombre");
+        tablaPanel.add(label18, cc.xy(1, 1));
+        txtBuscar = new JTextField();
+        txtBuscar.setColumns(10);
+        tablaPanel.add(txtBuscar, cc.xy(3, 1));
         final JScrollPane scrollPane2 = new JScrollPane();
-        tablaPanel.add(scrollPane2, cc.xy(1, 1));
+        tablaPanel.add(scrollPane2, cc.xyw(1, 3, 4));
         scrollPane2.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(-2239543)), null));
         productosTabla = new JTable();
         scrollPane2.setViewportView(productosTabla);

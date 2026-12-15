@@ -200,10 +200,14 @@ public class Modelo {
     }
 
     //los productos guardan las mismas categorías y proveedores de las listas, que se leen antes
+    //solo salen los productos cuyo nombre contiene el texto buscado; con el texto vacío salen todos
     ArrayList<Producto> consultarProductos(ArrayList<Categoria> listaCategorias,
-                                           ArrayList<Proveedor> listaProveedores) throws SQLException {
-        String sentenciaSql = "SELECT * FROM producto ORDER BY id";
+                                           ArrayList<Proveedor> listaProveedores,
+                                           String textoBuscado) throws SQLException {
+        String sentenciaSql = "SELECT * FROM producto WHERE nombre LIKE ? ORDER BY id";
         PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
+        //los % de LIKE significan "cualquier texto": así vale que el nombre lo contenga en cualquier parte
+        sentencia.setString(1, "%" + textoBuscado + "%");
         ResultSet resultado = sentencia.executeQuery();
 
         ArrayList<Producto> listaProductos = new ArrayList<>();
