@@ -2,6 +2,8 @@ package gui;
 
 import base.Categoria;
 import base.Cliente;
+import base.Compra;
+import base.DetalleCompra;
 import base.Producto;
 import base.Proveedor;
 
@@ -377,5 +379,64 @@ public class Modelo {
         }
         sentencia.close();
         return listaClientes;
+    }
+
+    // VENTAS
+
+    //guarda la compra, sus líneas y resta del stock lo que se ha vendido.
+    //se hace en una transacción: o se guarda todo o, si algo falla, no se guarda nada
+    void guardarCompra(Compra compra) throws SQLException {
+        //con autocommit cada sentencia se guarda sola; lo quito para guardarlas todas juntas con commit
+        conexion.setAutoCommit(false);
+        try {
+            String sentenciaSql = "INSERT INTO compra(id_cliente, metodo_pago, total) VALUES (?,?,?)";
+            //RETURN_GENERATED_KEYS hace falta para saber qué id le ha puesto la base de datos a la compra
+            PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql, Statement.RETURN_GENERATED_KEYS);
+            //setObject porque el cliente puede ser null (se guarda NULL)
+            Integer idCliente = null;
+            if (compra.getCliente() != null) {
+                idCliente = compra.getCliente().getId();
+            }
+            sentencia.setObject(1, idCliente);
+            sentencia.setString(2, compra.getMetodoPago());
+            sentencia.setFloat(3, compra.total());
+            sentencia.executeUpdate();
+            ResultSet claves = sentencia.getGeneratedKeys();
+            claves.next();
+            int idCompra = claves.getInt(1);
+            sentencia.close();
+
+            for (DetalleCompra linea : compra.getLineas()) {
+                //el subtotal no se guarda: lo calcula la base de datos
+                String sentenciaLinea = "INSERT INTO detalle_compra(id_compra, id_producto, cantidad, " +
+                        "precio_unitario, porcentaje_oferta) VALUES (?,?,?,?,?)";
+                PreparedStatement sentencia2 = conexion.prepareStatement(sentenciaLinea);
+                sentencia2.setInt(1, idCompra);
+                sentencia2.setInt(2, linea.getProducto().getId());
+                sentencia2.setInt(3, linea.getCantidad());
+                sentencia2.setFloat(4, linea.getPrecioUnitario());
+                sentencia2.setInt(5, linea.getOferta());
+                sentencia2.executeUpdate();
+                sentencia2.close();
+
+                //si no hubiera stock suficiente la base de datos da error (chk_producto_stock) y no se guarda nada
+                String sentenciaStock = "UPDATE producto SET stock = stock - ? WHERE id = ?";
+                PreparedStatement sentencia3 = conexion.prepareStatement(sentenciaStock);
+                sentencia3.setInt(1, linea.getCantidad());
+                sentencia3.setInt(2, linea.getProducto().getId());
+                sentencia3.executeUpdate();
+                sentencia3.close();
+            }
+            //todo ha ido bien: se guarda todo de golpe
+            conexion.commit();
+            compra.setId(idCompra);
+        } catch (SQLException e) {
+            //algo ha fallado: se deshace lo que se hubiera hecho y se avisa al controlador
+            conexion.rollback();
+            throw e;
+        } finally {
+            //se deja como estaba para el resto de métodos
+            conexion.setAutoCommit(true);
+        }
     }
 }

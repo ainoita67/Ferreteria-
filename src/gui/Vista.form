@@ -1115,7 +1115,15 @@
         </children>
       </grid>
       <grid id="d1a04" binding="JPanelVentas" layout-manager="FormLayout">
+        <rowspec value="center:d:noGrow"/>
+        <rowspec value="top:6dlu:noGrow"/>
+        <rowspec value="fill:d:noGrow"/>
+        <rowspec value="top:6dlu:noGrow"/>
         <rowspec value="fill:d:grow"/>
+        <rowspec value="top:6dlu:noGrow"/>
+        <rowspec value="fill:d:noGrow"/>
+        <colspec value="fill:d:grow"/>
+        <colspec value="left:8dlu:noGrow"/>
         <colspec value="fill:d:grow"/>
         <constraints>
           <tabbedpane title="Ventas"/>
@@ -1124,9 +1132,387 @@
           <background color="-329999"/>
         </properties>
         <border type="empty">
-          <size top="16" left="20" bottom="16" right="20"/>
+          <size top="10" left="16" bottom="10" right="16"/>
         </border>
-        <children/>
+        <children>
+          <grid id="vt001" binding="cabeceraVentasPanel" layout-manager="FormLayout">
+        <rowspec value="center:d:noGrow"/>
+        <rowspec value="top:2dlu:noGrow"/>
+        <rowspec value="center:d:noGrow"/>
+        <colspec value="fill:d:grow"/>
+        <constraints>
+          <grid row="0" column="0" row-span="1" col-span="3" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <forms/>
+        </constraints>
+        <properties>
+          <background color="-2008039"/>
+        </properties>
+        <border type="empty">
+          <size top="10" left="20" bottom="10" right="20"/>
+        </border>
+        <children>
+          <component id="vt002" class="javax.swing.JLabel" binding="tituloVentas">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Ventas de la ferretería"/>
+              <font size="24" style="1"/>
+              <foreground color="-1"/>
+            </properties>
+          </component>
+          <component id="vt003" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Elige el cliente, añade productos a la venta, elige cómo se paga y guárdala"/>
+              <foreground color="-136739"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+              <grid id="vt004" binding="clienteVentaPanel" layout-manager="FormLayout">
+        <rowspec value="center:d:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:260px:noGrow"/>
+        <colspec value="left:12dlu:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:d:grow"/>
+        <constraints>
+          <grid row="2" column="0" row-span="1" col-span="3" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <forms/>
+        </constraints>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="empty" title="Cliente">
+          <size top="4" left="14" bottom="10" right="14"/>
+          <font size="14" style="1"/>
+          <title-color color="-4700401"/>
+        </border>
+        <children>
+          <component id="vt005" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Cliente"/>
+              <font style="1"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="vt006" class="javax.swing.JComboBox" binding="comboClienteVenta">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="2" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <actionCommand value="elegirClienteVenta"/>
+              <background color="-1"/>
+            </properties>
+          </component>
+          <component id="vt007" class="javax.swing.JLabel" binding="lblSocioVenta">
+            <constraints>
+              <grid row="0" column="4" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Aplicado descuento de socio 10%"/>
+              <font style="1"/>
+              <foreground color="-13730510"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+              <grid id="vt008" binding="productosVentaPanel" layout-manager="FormLayout">
+        <rowspec value="center:d:noGrow"/>
+        <rowspec value="top:4dlu:noGrow"/>
+        <rowspec value="fill:d:grow"/>
+        <rowspec value="top:4dlu:noGrow"/>
+        <rowspec value="center:d:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:220px:noGrow"/>
+        <colspec value="left:d:grow"/>
+        <constraints>
+          <grid row="4" column="0" row-span="3" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <forms/>
+        </constraints>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="empty" title="Productos">
+          <size top="4" left="14" bottom="14" right="14"/>
+          <font size="14" style="1"/>
+          <title-color color="-4700401"/>
+        </border>
+        <children>
+          <component id="vt009" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Buscar por nombre"/>
+              <font style="1"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="vt010" class="javax.swing.JTextField" binding="txtBuscarVenta">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <columns value="10"/>
+            </properties>
+          </component>
+          <scrollpane id="vt011">
+            <constraints>
+              <grid row="2" column="0" row-span="1" col-span="4" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties/>
+            <border type="line">
+              <color color="-2239543"/>
+            </border>
+            <children>
+              <component id="vt012" class="javax.swing.JTable" binding="ventaProductosTabla">
+                <constraints/>
+                <properties/>
+              </component>
+            </children>
+          </scrollpane>
+          <component id="vt013" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="4" column="0" row-span="1" col-span="4" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Pulsa un producto para añadirlo a la venta"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+              <grid id="vt014" binding="compraPanel" layout-manager="FormLayout">
+        <rowspec value="fill:d:grow"/>
+        <rowspec value="top:4dlu:noGrow"/>
+        <rowspec value="center:d:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:60px:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:d:grow"/>
+        <constraints>
+          <grid row="4" column="2" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <forms/>
+        </constraints>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="empty" title="Venta">
+          <size top="4" left="14" bottom="14" right="14"/>
+          <font size="14" style="1"/>
+          <title-color color="-4700401"/>
+        </border>
+        <children>
+          <scrollpane id="vt015">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="8" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties/>
+            <border type="line">
+              <color color="-2239543"/>
+            </border>
+            <children>
+              <component id="vt016" class="javax.swing.JTable" binding="lineasVentaTabla">
+                <constraints/>
+                <properties/>
+              </component>
+            </children>
+          </scrollpane>
+          <component id="vt017" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Cantidad"/>
+              <font style="1"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="vt018" class="javax.swing.JTextField" binding="txtCantidadLinea">
+            <constraints>
+              <grid row="2" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <columns value="10"/>
+            </properties>
+          </component>
+          <component id="vt019" class="javax.swing.JButton" binding="btnCambiarCantidad">
+            <constraints>
+              <grid row="2" column="4" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <actionCommand value="cambiarCantidad"/>
+              <text value="Cambiar cantidad"/>
+              <background color="-2008039"/>
+              <foreground color="-1"/>
+              <font style="1"/>
+            </properties>
+          </component>
+          <component id="vt020" class="javax.swing.JButton" binding="btnQuitarLinea">
+            <constraints>
+              <grid row="2" column="6" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <actionCommand value="quitarLinea"/>
+              <text value="Quitar producto"/>
+              <background color="-4179669"/>
+              <foreground color="-1"/>
+              <font style="1"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+              <grid id="vt021" binding="pagoPanel" layout-manager="FormLayout">
+        <rowspec value="center:d:noGrow"/>
+        <rowspec value="top:4dlu:noGrow"/>
+        <rowspec value="center:d:noGrow"/>
+        <rowspec value="top:4dlu:noGrow"/>
+        <rowspec value="center:d:noGrow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:6dlu:noGrow"/>
+        <colspec value="fill:150px:noGrow"/>
+        <colspec value="left:d:grow"/>
+        <colspec value="fill:d:noGrow"/>
+        <colspec value="left:10dlu:noGrow"/>
+        <colspec value="fill:max(d;95px):noGrow"/>
+        <constraints>
+          <grid row="6" column="2" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <forms/>
+        </constraints>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="empty" title="Pago">
+          <size top="4" left="14" bottom="14" right="14"/>
+          <font size="14" style="1"/>
+          <title-color color="-4700401"/>
+        </border>
+        <children>
+          <component id="vt022" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Método de pago"/>
+              <font style="1"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="vt023" class="javax.swing.JComboBox" binding="comboMetodoPago">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="3" hsize-policy="2" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <background color="-1"/>
+            </properties>
+          </component>
+          <component id="vt024" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="4" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Total sin ofertas"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="vt025" class="javax.swing.JLabel" binding="lblTotalSinOfertas">
+            <constraints>
+              <grid row="0" column="6" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="0,00 €"/>
+              <foreground color="-13949148"/>
+            </properties>
+          </component>
+          <component id="vt026" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="2" column="4" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Total tras ofertas"/>
+              <foreground color="-9542048"/>
+            </properties>
+          </component>
+          <component id="vt027" class="javax.swing.JLabel" binding="lblTotalOfertas">
+            <constraints>
+              <grid row="2" column="6" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="0,00 €"/>
+              <foreground color="-13949148"/>
+            </properties>
+          </component>
+          <component id="vt028" class="javax.swing.JButton" binding="btnGuardarVenta">
+            <constraints>
+              <grid row="4" column="0" row-span="1" col-span="3" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <actionCommand value="guardarVenta"/>
+              <text value="Guardar venta"/>
+              <background color="-2008039"/>
+              <foreground color="-1"/>
+              <font style="1"/>
+            </properties>
+          </component>
+          <component id="vt029" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="4" column="4" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="Total tras descuento de socio"/>
+              <font size="16" style="1"/>
+              <foreground color="-4700401"/>
+            </properties>
+          </component>
+          <component id="vt030" class="javax.swing.JLabel" binding="lblTotalVenta">
+            <constraints>
+              <grid row="4" column="6" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
+              <forms/>
+            </constraints>
+            <properties>
+              <text value="0,00 €"/>
+              <font size="16" style="1"/>
+              <foreground color="-4700401"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+        </children>
       </grid>
         </children>
       </tabbedpane>

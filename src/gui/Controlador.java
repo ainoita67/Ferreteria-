@@ -2,6 +2,8 @@ package gui;
 
 import base.Categoria;
 import base.Cliente;
+import base.Compra;
+import base.DetalleCompra;
 import base.Producto;
 import base.Proveedor;
 import util.Util;
@@ -28,6 +30,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private ArrayList<Categoria> listaCategorias;
     private ArrayList<Proveedor> listaProveedores;
     private ArrayList<Cliente> listaClientes;
+    private ArrayList<Producto> listaProductosVenta;
+    private Compra ventaActual;
 
     public Controlador(Modelo modelo, Vista vista) {
         this.modelo = modelo;
@@ -37,6 +41,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         addListSelectionListeners(this);
         addWindowListeners(this);
         addKeyListeners(this);
+        //la venta tiene que existir antes de llenar el combo de clientes, porque al llenarlo avisa al controlador
+        borrarCamposVenta();
         refrescarTodo();
         borrarCamposProductos();
         borrarCamposClientes();
@@ -92,6 +98,10 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.btnClientesEliminar.setEnabled(activar);
         vista.txtBuscarCliente.setEnabled(activar);
         vista.chkSoloActivosCliente.setEnabled(activar);
+        vista.txtBuscarVenta.setEnabled(activar);
+        vista.btnCambiarCantidad.setEnabled(activar);
+        vista.btnQuitarLinea.setEnabled(activar);
+        vista.btnGuardarVenta.setEnabled(activar);
     }
 
     //la usan la opción Salir del menú y la X de la ventana
@@ -119,6 +129,10 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.btnClientesModificar.addActionListener(listener);
         vista.btnClientesEliminar.addActionListener(listener);
         vista.chkSoloActivosCliente.addActionListener(listener);
+        vista.btnCambiarCantidad.addActionListener(listener);
+        vista.btnQuitarLinea.addActionListener(listener);
+        vista.btnGuardarVenta.addActionListener(listener);
+        vista.comboClienteVenta.addActionListener(listener);
         vista.itemCrearDatosEjemplo.addActionListener(listener);
         vista.itemConectar.addActionListener(listener);
         vista.itemDesconectar.addActionListener(listener);
@@ -128,6 +142,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void addListSelectionListeners(ListSelectionListener listener) {
         vista.productosTabla.getSelectionModel().addListSelectionListener(listener);
         vista.clientesTabla.getSelectionModel().addListSelectionListener(listener);
+        vista.ventaProductosTabla.getSelectionModel().addListSelectionListener(listener);
+        vista.lineasVentaTabla.getSelectionModel().addListSelectionListener(listener);
     }
 
     private void addWindowListeners(WindowListener listener) {
@@ -138,6 +154,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void addKeyListeners(KeyListener listener) {
         vista.txtBuscar.addKeyListener(listener);
         vista.txtBuscarCliente.addKeyListener(listener);
+        vista.txtBuscarVenta.addKeyListener(listener);
     }
 
     // REFRESCAR TABLAS Y SELECTS
@@ -146,6 +163,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         refrescarCombos();
         refrescarProductos();
         refrescarClientes();
+        refrescarProductosVenta();
+        refrescarClientesVenta();
     }
 
     //los combos guardan los objetos enteros; lo que se ve es su toString
@@ -234,6 +253,60 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     activo};
             vista.dtmClientes.addRow(fila);
         }
+    }
+
+    //en ventas solo salen los productos activos: los dados de baja ya no se venden
+    private void refrescarProductosVenta() {
+        try {
+            listaProductosVenta = modelo.consultarProductos(listaCategorias, listaProveedores,
+                    vista.txtBuscarVenta.getText(), true);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return;
+        }
+        vista.dtmProductosVenta.setRowCount(0);
+        for (Producto producto : listaProductosVenta) {
+            Object[] fila = {
+                    producto.getNombre(),
+                    Util.formatearDecimal(producto.getPrecioVenta()) + " €",
+                    producto.getOferta() + " %",
+                    Util.formatearDecimal(producto.precioConOferta()) + " €",
+                    producto.getStock() + " " + textoUnidad(producto.getUnidadMedida())};
+            vista.dtmProductosVenta.addRow(fila);
+        }
+    }
+
+    //en el combo solo salen los clientes activos; empieza sin ninguno elegido porque el cliente es opcional
+    private void refrescarClientesVenta() {
+        vista.comboClienteVenta.removeAllItems();
+        try {
+            for (Cliente cliente : modelo.consultarClientes("", true)) {
+                vista.comboClienteVenta.addItem(cliente);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        vista.comboClienteVenta.setSelectedIndex(-1);
+    }
+
+    //la tabla de la venta se llena con las líneas de ventaActual y se actualiza el total
+    private void refrescarLineasVenta() {
+        vista.dtmLineasVenta.setRowCount(0);
+        for (DetalleCompra linea : ventaActual.getLineas()) {
+            Object[] fila = {
+                    linea.getProducto().getNombre(),
+                    Util.formatearDecimal(linea.getPrecioUnitario()) + " €",
+                    linea.getCantidad(),
+                    linea.getOferta() + " %",
+                    Util.formatearDecimal(linea.subtotal()) + " €"};
+            vista.dtmLineasVenta.addRow(fila);
+        }
+        vista.lblTotalSinOfertas.setText(Util.formatearDecimal(ventaActual.totalSinOfertas()) + " €");
+        vista.lblTotalOfertas.setText(Util.formatearDecimal(ventaActual.totalConOfertas()) + " €");
+        vista.lblTotalVenta.setText(Util.formatearDecimal(ventaActual.total()) + " €");
+        //el aviso de socio solo se ve si el cliente elegido lo es
+        vista.lblSocioVenta.setVisible(ventaActual.tieneDescuentoSocio());
+        vista.txtCantidadLinea.setText("");
     }
 
     // FORMULARIO PRODUCTOS
@@ -431,6 +504,40 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.chkActivoCliente.setSelected(cliente.isActivo());
     }
 
+    // VENTA
+
+    //empieza una venta vacía: sin cliente y sin método de pago (hay que elegirlo)
+    private void borrarCamposVenta() {
+        ventaActual = new Compra(null, null, new ArrayList<>());
+        vista.comboClienteVenta.setSelectedIndex(-1);
+        vista.comboMetodoPago.setSelectedIndex(-1);
+        refrescarLineasVenta();
+    }
+
+    //si el producto ya está en la venta se suma 1 a su cantidad, porque la base de datos
+    //no deja repetir el mismo producto en una compra; si no, se añade una línea nueva con cantidad 1
+    private void anadirProductoVenta(Producto producto) {
+        for (DetalleCompra linea : ventaActual.getLineas()) {
+            //se compara el id porque la lista de productos se vuelve a leer y los objetos cambian
+            if (linea.getProducto().getId() == producto.getId()) {
+                if (linea.getCantidad() + 1 > producto.getStock()) {
+                    Util.mensajeError("No hay más stock de " + producto.getNombre());
+                    return;
+                }
+                linea.setCantidad(linea.getCantidad() + 1);
+                refrescarLineasVenta();
+                return;
+            }
+        }
+        if (producto.getStock() < 1) {
+            Util.mensajeError("No queda stock de " + producto.getNombre());
+            return;
+        }
+        //el precio y la oferta se copian ahora, así la venta guarda los de hoy aunque luego cambien
+        ventaActual.getLineas().add(new DetalleCompra(producto, 1, producto.getPrecioVenta(), producto.getOferta()));
+        refrescarLineasVenta();
+    }
+
     // EVENTOS
 
     @Override
@@ -450,6 +557,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     }
                     refrescarTodo();
                     borrarCamposProductos();
+                    //los productos de la venta a medias ya no existen
+                    borrarCamposVenta();
                 }
                 break;
             case "Desconectar":
@@ -461,10 +570,13 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 //vacío la tabla y los combos porque sin conexión no se pueden mantener al día
                 vista.dtmProductos.setRowCount(0);
                 vista.dtmClientes.setRowCount(0);
+                vista.dtmProductosVenta.setRowCount(0);
+                vista.comboClienteVenta.removeAllItems();
                 vista.comboCategoria.removeAllItems();
                 vista.comboProveedor.removeAllItems();
                 borrarCamposProductos();
                 borrarCamposClientes();
+                borrarCamposVenta();
                 activarBotones(false);
                 //no se puede volver a desconecar. Se activa conectar
                 vista.itemConectar.setVisible(true);
@@ -512,6 +624,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 }
                 borrarCamposProductos();
                 refrescarProductos();
+                refrescarProductosVenta();
                 break;
             case "modificarProducto":
                 int filaModificar = vista.productosTabla.getSelectedRow();
@@ -544,6 +657,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 }
                 borrarCamposProductos();
                 refrescarProductos();
+                refrescarProductosVenta();
                 break;
             case "eliminarProducto":
                 int filaEliminar = vista.productosTabla.getSelectedRow();
@@ -567,6 +681,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     }
                     borrarCamposProductos();
                     refrescarProductos();
+                    refrescarProductosVenta();
                 }
                 break;
             case "filtrarProductos":
@@ -576,6 +691,73 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             case "filtrarClientes":
                 //al marcar o desmarcar "Solo activos" se vuelve a llenar la tabla
                 refrescarClientes();
+                break;
+            case "elegirClienteVenta":
+                //el combo guarda los objetos Cliente enteros; sin cliente elegido devuelve null.
+                //se recalculan los totales porque puede cambiar el descuento de socio
+                ventaActual.setCliente((Cliente) vista.comboClienteVenta.getSelectedItem());
+                refrescarLineasVenta();
+                break;
+            case "cambiarCantidad":
+                int filaCantidad = vista.lineasVentaTabla.getSelectedRow();
+                if (filaCantidad == -1) {
+                    Util.mensajeError("Selecciona en la venta el producto al que quieres cambiar la cantidad");
+                    break;
+                }
+                DetalleCompra lineaCambiar = ventaActual.getLineas().get(filaCantidad);
+                int cantidadNueva;
+                try {
+                    cantidadNueva = Integer.parseInt(vista.txtCantidadLinea.getText());
+                } catch (NumberFormatException ex) {
+                    Util.mensajeError("La cantidad tiene que ser un número entero");
+                    break;
+                }
+                if (cantidadNueva < 1) {
+                    Util.mensajeError("La cantidad tiene que ser al menos 1. Para quitarlo pulsa Quitar producto");
+                    break;
+                }
+                if (cantidadNueva > lineaCambiar.getProducto().getStock()) {
+                    Util.mensajeError("Solo quedan " + lineaCambiar.getProducto().getStock() + " de " +
+                            lineaCambiar.getProducto().getNombre());
+                    break;
+                }
+                lineaCambiar.setCantidad(cantidadNueva);
+                refrescarLineasVenta();
+                break;
+            case "quitarLinea":
+                int filaQuitar = vista.lineasVentaTabla.getSelectedRow();
+                if (filaQuitar == -1) {
+                    Util.mensajeError("Selecciona en la venta el producto que quieres quitar");
+                    break;
+                }
+                ventaActual.getLineas().remove(filaQuitar);
+                refrescarLineasVenta();
+                break;
+            case "guardarVenta":
+                if (ventaActual.getLineas().isEmpty()) {
+                    Util.mensajeError("Añade algún producto a la venta");
+                    break;
+                }
+                if (vista.comboMetodoPago.getSelectedIndex() == -1) {
+                    Util.mensajeError("Elige el método de pago");
+                    break;
+                }
+                ventaActual.setMetodoPago((String) vista.comboMetodoPago.getSelectedItem());
+                if (Util.mensajeConfirmacion("¿Guardar la venta por " + Util.formatearDecimal(ventaActual.total()) +
+                        " €?", "Guardar venta")) {
+                    try {
+                        modelo.guardarCompra(ventaActual);
+                    } catch (SQLException ex) {
+                        //por ejemplo si mientras tanto se ha cambiado el stock y ya no hay suficiente
+                        Util.mensajeError("No se ha podido guardar la venta. Comprueba que sigue habiendo stock");
+                        ex.printStackTrace();
+                        break;
+                    }
+                    borrarCamposVenta();
+                    //el stock ha bajado, así que las dos tablas de productos cambian
+                    refrescarProductos();
+                    refrescarProductosVenta();
+                }
                 break;
             case "anadirCliente":
                 if (comprobarClienteVacio()) {
@@ -600,6 +782,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 }
                 borrarCamposClientes();
                 refrescarClientes();
+                refrescarClientesVenta();
                 break;
             case "modificarCliente":
                 int filaModificarCliente = vista.clientesTabla.getSelectedRow();
@@ -630,6 +813,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 }
                 borrarCamposClientes();
                 refrescarClientes();
+                refrescarClientesVenta();
                 break;
             case "eliminarCliente":
                 int filaEliminarCliente = vista.clientesTabla.getSelectedRow();
@@ -653,6 +837,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     }
                     borrarCamposClientes();
                     refrescarClientes();
+                    refrescarClientesVenta();
                 }
                 break;
         }
@@ -674,6 +859,18 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             int filaSeleccionada = vista.clientesTabla.getSelectedRow();
             if (filaSeleccionada != -1) {
                 mostrarCliente(listaClientes.get(filaSeleccionada));
+            }
+        } else if (e.getSource().equals(vista.ventaProductosTabla.getSelectionModel())) {
+            int filaSeleccionada = vista.ventaProductosTabla.getSelectedRow();
+            if (filaSeleccionada != -1) {
+                anadirProductoVenta(listaProductosVenta.get(filaSeleccionada));
+                //se quita la selección para que al pulsar otra vez el mismo producto se vuelva a añadir
+                vista.ventaProductosTabla.clearSelection();
+            }
+        } else if (e.getSource().equals(vista.lineasVentaTabla.getSelectionModel())) {
+            int filaSeleccionada = vista.lineasVentaTabla.getSelectedRow();
+            if (filaSeleccionada != -1) {
+                vista.txtCantidadLinea.setText(String.valueOf(ventaActual.getLineas().get(filaSeleccionada).getCantidad()));
             }
         }
     }
@@ -722,6 +919,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
             refrescarProductos();
         } else if (e.getSource().equals(vista.txtBuscarCliente)) {
             refrescarClientes();
+        } else if (e.getSource().equals(vista.txtBuscarVenta)) {
+            refrescarProductosVenta();
         }
     }
 
