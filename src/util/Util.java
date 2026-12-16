@@ -3,44 +3,22 @@ package util;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
-/**
- * Métodos de ayuda para mostrar mensajes y ventanas de diálogo.
- *
- * @author ainoa lopez lizana
- */
 public class Util {
-    /**
-     * Muestra una ventana con un mensaje de error.
-     *
-     * @param mensaje texto que se muestra
-     */
     public static void mensajeError (String mensaje) {
         JOptionPane.showMessageDialog(null,mensaje,
                 "Error",JOptionPane.ERROR_MESSAGE);
     }
 
-    /**
-     * Muestra una ventana que pide confirmación con los botones Sí y No.
-     *
-     * @param mensaje pregunta que se muestra
-     * @param titulo título de la ventana
-     * @return {@link javax.swing.JOptionPane#YES_OPTION} si se pulsa Sí, otro valor si se pulsa No o se cierra
-     */
-    public static int mensajeConfirmacion(String mensaje, String titulo) {
-        return JOptionPane.showConfirmDialog(null,mensaje,
-                titulo,JOptionPane.YES_NO_OPTION);
+    //true si se pulsa Sí; con No o cerrando la ventana devuelve false
+    public static boolean mensajeConfirmacion(String mensaje, String titulo) {
+        return JOptionPane.showConfirmDialog(null, mensaje, titulo, JOptionPane.YES_NO_OPTION)
+                == JOptionPane.YES_OPTION;
     }
 
-    /**
-     * Muestra las unidades disponibles y pide las vendidas.
-     * <p>
-     * Tiene los botones Confirmar y Cancelar. No comprueba lo que se escribe; eso lo hace el controlador.
-     *
-     * @param nombreHerramienta nombre de la herramienta que se vende
-     * @param unidadesDisponibles stock actual de la herramienta
-     * @return el texto escrito en el campo de unidades vendidas, o {@code null} si se cancela o se cierra la ventana
-     */
+    //no comprueba lo que se escribe; eso lo hace el controlador
     public static String pedirUnidadesVendidas(String nombreHerramienta, int unidadesDisponibles) {
         JTextField unidadesTxt = new JTextField(10);
         Object[] contenido = {"Herramienta: " + nombreHerramienta,
@@ -55,14 +33,6 @@ public class Util {
         return unidadesTxt.getText();
     }
 
-    /**
-     * Crea un selector de ficheros, opcionalmente filtrado por extensión.
-     *
-     * @param rutaDefecto carpeta en la que se abre, o {@code null} para la carpeta por defecto del sistema
-     * @param tipoArchivos descripción del filtro, por ejemplo "Archivos XML"
-     * @param extension extensión que se muestra, por ejemplo "xml", o {@code null} para no filtrar
-     * @return el selector de ficheros ya configurado, sin mostrar
-     */
     public static JFileChooser crearSelectorFichero(File rutaDefecto,
                                                     String tipoArchivos, String extension) {
         JFileChooser selectorFichero= new JFileChooser();
@@ -76,4 +46,34 @@ public class Util {
         return selectorFichero;
     }
 
+    //siempre con dos decimales, por ejemplo 4.5 se escribe "4,50"
+    public static String formatearDecimal(float numero) {
+        return String.format("%.2f", numero);
+    }
+
+    //acepta coma o punto, porque Float.parseFloat solo entiende el punto
+    public static float leerDecimal(JTextField campo) {
+        return Float.parseFloat(campo.getText().replace(',', '.'));
+    }
+
+    //si está vacío devuelve null para que en la base de datos se guarde NULL y no un 0
+    public static Float leerDecimalOpcional(JTextField campo) {
+        if (campo.getText().isEmpty()) {
+            return null;
+        }
+        return leerDecimal(campo);
+    }
+
+    //si está vacío devuelve null para que en la base de datos se guarde NULL y no un 0
+    public static Integer leerEnteroOpcional(JTextField campo) {
+        if (campo.getText().isEmpty()) {
+            return null;
+        }
+        return Integer.parseInt(campo.getText());
+    }
+
+    //fecha con el formato de España, por ejemplo 15/12/2026
+    public static String formatearFecha(LocalDate fecha) {
+        return fecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+    }
 }
