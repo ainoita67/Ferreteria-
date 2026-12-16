@@ -1,6 +1,7 @@
 package gui;
 
 import base.Categoria;
+import base.Cliente;
 import base.Producto;
 import base.Proveedor;
 import util.Util;
@@ -15,6 +16,7 @@ import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 //une la vista con el modelo: con el formulario crea objetos Producto y se los pasa al modelo,
@@ -25,6 +27,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private ArrayList<Producto> listaProductos;
     private ArrayList<Categoria> listaCategorias;
     private ArrayList<Proveedor> listaProveedores;
+    private ArrayList<Cliente> listaClientes;
 
     public Controlador(Modelo modelo, Vista vista) {
         this.modelo = modelo;
@@ -36,6 +39,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         addKeyListeners(this);
         refrescarTodo();
         borrarCamposProductos();
+        borrarCamposClientes();
     }
 
     // CONEXION
@@ -82,6 +86,12 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.btnProductosEliminar.setEnabled(activar);
         vista.itemCrearDatosEjemplo.setEnabled(activar);
         vista.txtBuscar.setEnabled(activar);
+        vista.chkSoloActivos.setEnabled(activar);
+        vista.btnClientesAnadir.setEnabled(activar);
+        vista.btnClientesModificar.setEnabled(activar);
+        vista.btnClientesEliminar.setEnabled(activar);
+        vista.txtBuscarCliente.setEnabled(activar);
+        vista.chkSoloActivosCliente.setEnabled(activar);
     }
 
     //la usan la opción Salir del menú y la X de la ventana
@@ -104,6 +114,11 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.btnProductosAnadir.addActionListener(listener);
         vista.btnProductosModificar.addActionListener(listener);
         vista.btnProductosEliminar.addActionListener(listener);
+        vista.chkSoloActivos.addActionListener(listener);
+        vista.btnClientesAnadir.addActionListener(listener);
+        vista.btnClientesModificar.addActionListener(listener);
+        vista.btnClientesEliminar.addActionListener(listener);
+        vista.chkSoloActivosCliente.addActionListener(listener);
         vista.itemCrearDatosEjemplo.addActionListener(listener);
         vista.itemConectar.addActionListener(listener);
         vista.itemDesconectar.addActionListener(listener);
@@ -112,6 +127,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
     private void addListSelectionListeners(ListSelectionListener listener) {
         vista.productosTabla.getSelectionModel().addListSelectionListener(listener);
+        vista.clientesTabla.getSelectionModel().addListSelectionListener(listener);
     }
 
     private void addWindowListeners(WindowListener listener) {
@@ -121,6 +137,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     //el buscador avisa cada vez que se suelta una tecla, para filtrar la tabla mientras se escribe
     private void addKeyListeners(KeyListener listener) {
         vista.txtBuscar.addKeyListener(listener);
+        vista.txtBuscarCliente.addKeyListener(listener);
     }
 
     // REFRESCAR TABLAS Y SELECTS
@@ -128,6 +145,7 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     private void refrescarTodo() {
         refrescarCombos();
         refrescarProductos();
+        refrescarClientes();
     }
 
     //los combos guardan los objetos enteros; lo que se ve es su toString
@@ -152,7 +170,8 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
 
     private void refrescarProductos() {
         try {
-            listaProductos = modelo.consultarProductos(listaCategorias, listaProveedores, vista.txtBuscar.getText());
+            listaProductos = modelo.consultarProductos(listaCategorias, listaProveedores, vista.txtBuscar.getText(),
+                    vista.chkSoloActivos.isSelected());
         } catch (SQLException e) {
             e.printStackTrace();
             return;
@@ -181,6 +200,39 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     reponer,
                     activo};
             vista.dtmProductos.addRow(fila);
+        }
+    }
+
+    private void refrescarClientes() {
+        try {
+            listaClientes = modelo.consultarClientes(vista.txtBuscarCliente.getText(),
+                    vista.chkSoloActivosCliente.isSelected());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return;
+        }
+        //borro todas las filas y las vuelvo a añadir desde la lista
+        vista.dtmClientes.setRowCount(0);
+        for (Cliente cliente : listaClientes) {
+            String socio = "No";
+            if (cliente.isSocio()) {
+                socio = "Sí";
+            }
+            String activo = "No";
+            if (cliente.isActivo()) {
+                activo = "Sí";
+            }
+            Object[] fila = {
+                    cliente.getId(),
+                    cliente.getNif(),
+                    cliente.getNombre(),
+                    cliente.getApellidos(),
+                    cliente.getTelefono(),
+                    cliente.getEmail(),
+                    socio,
+                    Util.formatearFecha(cliente.getFechaAlta()),
+                    activo};
+            vista.dtmClientes.addRow(fila);
         }
     }
 
@@ -316,6 +368,69 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
         vista.txtObservaciones.setText(producto.getObservaciones());
     }
 
+    // FORMULARIO CLIENTES
+
+    //solo mira los obligatorios: NIF, apellidos, email y dirección son opcionales
+    private boolean comprobarClienteVacio() {
+        return vista.txtNombreCliente.getText().isEmpty() ||
+                vista.txtTelefonoCliente.getText().isEmpty() ||
+                vista.fechaAltaCliente.getDate() == null;
+    }
+
+    //deja los valores por defecto de un cliente nuevo: no es socio, está activo y se da de alta hoy
+    private void borrarCamposClientes() {
+        vista.txtNifCliente.setText("");
+        vista.txtNombreCliente.setText("");
+        vista.txtApellidosCliente.setText("");
+        vista.txtTelefonoCliente.setText("");
+        vista.txtEmailCliente.setText("");
+        vista.txtDireccionCliente.setText("");
+        vista.fechaAltaCliente.setDate(LocalDate.now());
+        vista.chkSocioCliente.setSelected(false);
+        vista.chkActivoCliente.setSelected(true);
+    }
+
+    //comprueba lo que la base de datos no acepta, para dar un mensaje concreto.
+    //devuelve true si está bien; si no, enseña el error y devuelve false
+    private boolean comprobarDatosCliente(Cliente cliente) {
+        if (cliente.getNif() != null && cliente.getNif().length() != 9) {
+            Util.mensajeError("El NIF tiene que tener 9 caracteres, por ejemplo 12345678Z");
+            return false;
+        }
+        return true;
+    }
+
+    //el cliente sale sin id, lo pone la base de datos al guardarlo
+    private Cliente crearClienteDelFormulario() {
+        //el NIF vacío se guarda como NULL: la columna no deja repetir NIF y dos textos vacíos serían iguales
+        String nif = vista.txtNifCliente.getText();
+        if (nif.isEmpty()) {
+            nif = null;
+        }
+        return new Cliente(
+                nif,
+                vista.txtNombreCliente.getText(),
+                vista.txtApellidosCliente.getText(),
+                vista.txtTelefonoCliente.getText(),
+                vista.txtEmailCliente.getText(),
+                vista.txtDireccionCliente.getText(),
+                vista.chkSocioCliente.isSelected(),
+                vista.fechaAltaCliente.getDate(),
+                vista.chkActivoCliente.isSelected());
+    }
+
+    private void mostrarCliente(Cliente cliente) {
+        vista.txtNifCliente.setText(cliente.getNif());
+        vista.txtNombreCliente.setText(cliente.getNombre());
+        vista.txtApellidosCliente.setText(cliente.getApellidos());
+        vista.txtTelefonoCliente.setText(cliente.getTelefono());
+        vista.txtEmailCliente.setText(cliente.getEmail());
+        vista.txtDireccionCliente.setText(cliente.getDireccion());
+        vista.fechaAltaCliente.setDate(cliente.getFechaAlta());
+        vista.chkSocioCliente.setSelected(cliente.isSocio());
+        vista.chkActivoCliente.setSelected(cliente.isActivo());
+    }
+
     // EVENTOS
 
     @Override
@@ -345,9 +460,11 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                 }
                 //vacío la tabla y los combos porque sin conexión no se pueden mantener al día
                 vista.dtmProductos.setRowCount(0);
+                vista.dtmClientes.setRowCount(0);
                 vista.comboCategoria.removeAllItems();
                 vista.comboProveedor.removeAllItems();
                 borrarCamposProductos();
+                borrarCamposClientes();
                 activarBotones(false);
                 //no se puede volver a desconecar. Se activa conectar
                 vista.itemConectar.setVisible(true);
@@ -434,13 +551,17 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     Util.mensajeError("Selecciona en la tabla el producto que quieres eliminar");
                     break;
                 }
-                if (Util.mensajeConfirmacion("¿Seguro que quieres eliminar el producto seleccionado?", "Eliminar")) {
+                if (!listaProductos.get(filaEliminar).isActivo()) {
+                    Util.mensajeError("Ese producto ya está dado de baja");
+                    break;
+                }
+                //no se borra: se da de baja para que las compras antiguas sigan sabiendo qué se vendió
+                if (Util.mensajeConfirmacion("¿Seguro que quieres dar de baja el producto seleccionado?\n" +
+                        "Esta acción puede ser revertida", "Eliminar")) {
                     try {
-                        modelo.borrarProducto(listaProductos.get(filaEliminar).getId());
+                        modelo.darDeBajaProducto(listaProductos.get(filaEliminar).getId());
                     } catch (SQLException ex) {
-                        //la base de datos no deja borrar un producto que ya se ha vendido (está en detalle_compra)
-                        Util.mensajeError("No se puede eliminar porque el producto aparece en alguna compra.\n" +
-                                "Si ya no se vende, desmarca Activo y pulsa Modificar");
+                        Util.mensajeError("No se ha podido dar de baja el producto");
                         ex.printStackTrace();
                         break;
                     }
@@ -448,15 +569,112 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
                     refrescarProductos();
                 }
                 break;
+            case "filtrarProductos":
+                //al marcar o desmarcar "Solo activos" se vuelve a llenar la tabla
+                refrescarProductos();
+                break;
+            case "filtrarClientes":
+                //al marcar o desmarcar "Solo activos" se vuelve a llenar la tabla
+                refrescarClientes();
+                break;
+            case "anadirCliente":
+                if (comprobarClienteVacio()) {
+                    Util.mensajeError("Los siguientes campos no pueden estar vacios:\nNombre\nTelefono\nFecha de alta");
+                    break;
+                }
+                try {
+                    Cliente clienteNuevo = crearClienteDelFormulario();
+                    if (!comprobarDatosCliente(clienteNuevo)) {
+                        break;
+                    }
+                    modelo.insertarCliente(clienteNuevo);
+                } catch (SQLException ex) {
+                    //1062 es el código de error de MariaDB cuando se repite un valor que tiene que ser único
+                    if (ex.getErrorCode() == 1062) {
+                        Util.mensajeError("Ya hay un cliente con ese NIF");
+                    } else {
+                        Util.mensajeError("No se ha podido guardar el cliente");
+                    }
+                    ex.printStackTrace();
+                    break;
+                }
+                borrarCamposClientes();
+                refrescarClientes();
+                break;
+            case "modificarCliente":
+                int filaModificarCliente = vista.clientesTabla.getSelectedRow();
+                if (filaModificarCliente == -1) {
+                    Util.mensajeError("Selecciona en la tabla el cliente que quieres modificar");
+                    break;
+                }
+                if (comprobarClienteVacio()) {
+                    Util.mensajeError("Los siguientes campos no pueden estar vacios:\nNombre\nTelefono\nFecha de alta");
+                    break;
+                }
+                try {
+                    Cliente clienteModificado = crearClienteDelFormulario();
+                    //el cliente nuevo no tiene id, le pongo el del cliente seleccionado para que se cambie ese
+                    clienteModificado.setId(listaClientes.get(filaModificarCliente).getId());
+                    if (!comprobarDatosCliente(clienteModificado)) {
+                        break;
+                    }
+                    modelo.modificarCliente(clienteModificado);
+                } catch (SQLException ex) {
+                    if (ex.getErrorCode() == 1062) {
+                        Util.mensajeError("Ya hay un cliente con ese NIF");
+                    } else {
+                        Util.mensajeError("No se ha podido modificar el cliente");
+                    }
+                    ex.printStackTrace();
+                    break;
+                }
+                borrarCamposClientes();
+                refrescarClientes();
+                break;
+            case "eliminarCliente":
+                int filaEliminarCliente = vista.clientesTabla.getSelectedRow();
+                if (filaEliminarCliente == -1) {
+                    Util.mensajeError("Selecciona en la tabla el cliente que quieres eliminar");
+                    break;
+                }
+                if (!listaClientes.get(filaEliminarCliente).isActivo()) {
+                    Util.mensajeError("Ese cliente ya está dado de baja");
+                    break;
+                }
+                //no se borra: se da de baja para que sus compras sigan sabiendo de quién son
+                if (Util.mensajeConfirmacion("¿Seguro que quieres dar de baja el cliente seleccionado?\n" +
+                        "Esta acción puede ser revertida", "Eliminar")) {
+                    try {
+                        modelo.darDeBajaCliente(listaClientes.get(filaEliminarCliente).getId());
+                    } catch (SQLException ex) {
+                        Util.mensajeError("No se ha podido dar de baja el cliente");
+                        ex.printStackTrace();
+                        break;
+                    }
+                    borrarCamposClientes();
+                    refrescarClientes();
+                }
+                break;
         }
     }
 
     @Override
     public void valueChanged(ListSelectionEvent e) {
-        int filaSeleccionada = vista.productosTabla.getSelectedRow();
-        //cuando valueIsAdjusting es false la selección ya ha terminado (ratón soltado o tecla pulsada)
-        if (!e.getValueIsAdjusting() && filaSeleccionada != -1) {
-            mostrarProducto(listaProductos.get(filaSeleccionada));
+        //cuando valueIsAdjusting es true la selección todavía no ha terminado (ratón sin soltar)
+        if (e.getValueIsAdjusting()) {
+            return;
+        }
+        //e.getSource() dice de qué tabla viene el aviso
+        if (e.getSource().equals(vista.productosTabla.getSelectionModel())) {
+            int filaSeleccionada = vista.productosTabla.getSelectedRow();
+            if (filaSeleccionada != -1) {
+                mostrarProducto(listaProductos.get(filaSeleccionada));
+            }
+        } else if (e.getSource().equals(vista.clientesTabla.getSelectionModel())) {
+            int filaSeleccionada = vista.clientesTabla.getSelectedRow();
+            if (filaSeleccionada != -1) {
+                mostrarCliente(listaClientes.get(filaSeleccionada));
+            }
         }
     }
 
@@ -499,7 +717,12 @@ public class Controlador implements ActionListener, ListSelectionListener, Windo
     //al soltar una tecla en el buscador se vuelve a llenar la tabla solo con los que coinciden
     @Override
     public void keyReleased(KeyEvent e) {
-        refrescarProductos();
+        //e.getSource() dice en qué buscador se ha escrito
+        if (e.getSource().equals(vista.txtBuscar)) {
+            refrescarProductos();
+        } else if (e.getSource().equals(vista.txtBuscarCliente)) {
+            refrescarClientes();
+        }
     }
 
     //estos métodos los obliga a tener KeyListener, pero no se usan

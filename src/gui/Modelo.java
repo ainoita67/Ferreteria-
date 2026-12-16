@@ -1,6 +1,7 @@
 package gui;
 
 import base.Categoria;
+import base.Cliente;
 import base.Producto;
 import base.Proveedor;
 
@@ -191,8 +192,9 @@ public class Modelo {
         sentencia.close();
     }
 
-    void borrarProducto(int idProducto) throws SQLException {
-        String sentenciaSql = "DELETE FROM producto WHERE id = ?";
+    //el producto no se borra, se marca como no activo: así las compras antiguas siguen sabiendo qué se vendió
+    void darDeBajaProducto(int idProducto) throws SQLException {
+        String sentenciaSql = "UPDATE producto SET activo = FALSE WHERE id = ?";
         PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
         sentencia.setInt(1, idProducto);
         sentencia.executeUpdate();
@@ -200,11 +202,16 @@ public class Modelo {
     }
 
     //los productos guardan las mismas categorías y proveedores de las listas, que se leen antes
-    //solo salen los productos cuyo nombre contiene el texto buscado; con el texto vacío salen todos
+    //solo salen los productos cuyo nombre contiene el texto buscado; con el texto vacío salen todos.
+    //si soloActivos es true no salen los dados de baja
     ArrayList<Producto> consultarProductos(ArrayList<Categoria> listaCategorias,
                                            ArrayList<Proveedor> listaProveedores,
-                                           String textoBuscado) throws SQLException {
-        String sentenciaSql = "SELECT * FROM producto WHERE nombre LIKE ? ORDER BY id";
+                                           String textoBuscado, boolean soloActivos) throws SQLException {
+        String sentenciaSql = "SELECT * FROM producto WHERE nombre LIKE ?";
+        if (soloActivos) {
+            sentenciaSql = sentenciaSql + " AND activo = TRUE";
+        }
+        sentenciaSql = sentenciaSql + " ORDER BY id";
         PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
         //los % de LIKE significan "cualquier texto": así vale que el nombre lo contenga en cualquier parte
         sentencia.setString(1, "%" + textoBuscado + "%");
@@ -295,5 +302,80 @@ public class Modelo {
         }
         sentencia.close();
         return listaProveedores;
+    }
+
+    // CLIENTES
+
+    void insertarCliente(Cliente cliente) throws SQLException {
+        String sentenciaSql = "INSERT INTO cliente(nif, nombre, apellidos, telefono, email, direccion, socio, fecha_alta, activo) " +
+                "VALUES (?,?,?,?,?,?,?,?,?)";
+        PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
+        //si el nif es null se guarda NULL
+        sentencia.setString(1, cliente.getNif());
+        sentencia.setString(2, cliente.getNombre());
+        sentencia.setString(3, cliente.getApellidos());
+        sentencia.setString(4, cliente.getTelefono());
+        sentencia.setString(5, cliente.getEmail());
+        sentencia.setString(6, cliente.getDireccion());
+        sentencia.setBoolean(7, cliente.isSocio());
+        sentencia.setDate(8, Date.valueOf(cliente.getFechaAlta()));
+        sentencia.setBoolean(9, cliente.isActivo());
+        sentencia.executeUpdate();
+        sentencia.close();
+    }
+
+    void modificarCliente(Cliente cliente) throws SQLException {
+        String sentenciaSql = "UPDATE cliente SET nif = ?, nombre = ?, apellidos = ?, telefono = ?, email = ?, " +
+                "direccion = ?, socio = ?, fecha_alta = ?, activo = ? WHERE id = ?";
+        PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
+        sentencia.setString(1, cliente.getNif());
+        sentencia.setString(2, cliente.getNombre());
+        sentencia.setString(3, cliente.getApellidos());
+        sentencia.setString(4, cliente.getTelefono());
+        sentencia.setString(5, cliente.getEmail());
+        sentencia.setString(6, cliente.getDireccion());
+        sentencia.setBoolean(7, cliente.isSocio());
+        sentencia.setDate(8, Date.valueOf(cliente.getFechaAlta()));
+        sentencia.setBoolean(9, cliente.isActivo());
+        sentencia.setInt(10, cliente.getId());
+        sentencia.executeUpdate();
+        sentencia.close();
+    }
+
+    //el cliente no se borra, se marca como no activo: así sus compras siguen sabiendo de quién son
+    void darDeBajaCliente(int idCliente) throws SQLException {
+        String sentenciaSql = "UPDATE cliente SET activo = FALSE WHERE id = ?";
+        PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
+        sentencia.setInt(1, idCliente);
+        sentencia.executeUpdate();
+        sentencia.close();
+    }
+
+    //salen los clientes cuyo nombre o apellidos contienen el texto buscado; con el texto vacío salen todos.
+    //si soloActivos es true no salen los dados de baja
+    ArrayList<Cliente> consultarClientes(String textoBuscado, boolean soloActivos) throws SQLException {
+        //los paréntesis hacen falta para que el AND se aplique a las dos condiciones del OR
+        String sentenciaSql = "SELECT * FROM cliente WHERE (nombre LIKE ? OR apellidos LIKE ?)";
+        if (soloActivos) {
+            sentenciaSql = sentenciaSql + " AND activo = TRUE";
+        }
+        sentenciaSql = sentenciaSql + " ORDER BY id";
+        PreparedStatement sentencia = conexion.prepareStatement(sentenciaSql);
+        sentencia.setString(1, "%" + textoBuscado + "%");
+        sentencia.setString(2, "%" + textoBuscado + "%");
+        ResultSet resultado = sentencia.executeQuery();
+
+        ArrayList<Cliente> listaClientes = new ArrayList<>();
+        while (resultado.next()) {
+            Cliente cliente = new Cliente(resultado.getString("nif"), resultado.getString("nombre"),
+                    resultado.getString("apellidos"), resultado.getString("telefono"),
+                    resultado.getString("email"), resultado.getString("direccion"),
+                    resultado.getBoolean("socio"), resultado.getDate("fecha_alta").toLocalDate(),
+                    resultado.getBoolean("activo"));
+            cliente.setId(resultado.getInt("id"));
+            listaClientes.add(cliente);
+        }
+        sentencia.close();
+        return listaClientes;
     }
 }

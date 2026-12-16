@@ -115,3 +115,14 @@ INSERT INTO producto (nombre, descripcion, id_categoria, id_proveedor, marca,
 ('Gafas de protección',      'Antiempañantes', 10, 1, '3M',
  'unidad', NULL, 'Policarbonato', 'Transparente', NULL, 0.05,
  3.00, 6.90, 0, 0, 5, 'Descatalogado por el proveedor', FALSE);
+--
+/* clientes: unos son socios y otros no; algunos no han dado el NIF ni el email */
+INSERT INTO cliente (nif, nombre, apellidos, telefono, email, direccion, socio, fecha_alta) VALUES
+('12345678Z', 'María',     'García López',      '600111222', 'maria.garcia@correo.es',  'C/ Mayor 12, Zaragoza',          TRUE,  '2024-03-15'),
+('23456789D', 'Javier',    'Martínez Ruiz',     '611222333', 'javi.martinez@correo.es', 'Av. Madrid 45, 3ºB, Zaragoza',   TRUE,  '2024-06-02'),
+(NULL,        'Carmen',    'Sánchez',           '622333444', NULL,                      NULL,                             FALSE, '2025-01-20'),
+('34567890V', 'Construcciones Ebro SL', NULL,   '976555666', 'compras@construebro.es',  'Pol. Ind. Cogullada, nave 7',    TRUE,  '2023-11-08'),
+(NULL,        'Luis',      'Fernández Gil',     '633444555', 'luisfg@correo.es',        NULL,                             FALSE, '2025-05-11'),
+('45678901G', 'Ana',       'Romero Blasco',     '644555666', NULL,                      'C/ San Vicente 3, Utebo',        FALSE, '2025-09-30'),
+(NULL,        'Pedro',     'Navarro',           '655666777', NULL,                      NULL,                             FALSE, '2026-02-14'),
+('56789012B', 'Lucía',     'Torres Pérez',      '666777888', 'lucia.torres@correo.es',  'C/ Delicias 88, 1ºA, Zaragoza',  TRUE,  '2026-07-01');

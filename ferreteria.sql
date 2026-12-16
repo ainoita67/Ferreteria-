@@ -98,6 +98,7 @@ CREATE TABLE cliente (
     direccion        VARCHAR(150),
     socio            BOOLEAN      NOT NULL DEFAULT FALSE,     /* los socios tienen descuento */
     fecha_alta       DATE         NOT NULL DEFAULT (CURRENT_DATE),
+    activo           BOOLEAN      NOT NULL DEFAULT TRUE,      /* en vez de borrarlo, se da de baja */
     PRIMARY KEY (id),
     UNIQUE KEY uq_cliente_nif (nif)
 );

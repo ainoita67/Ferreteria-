@@ -3,6 +3,8 @@ package util;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class Util {
     public static void mensajeError (String mensaje) {
@@ -68,5 +70,10 @@ public class Util {
             return null;
         }
         return Integer.parseInt(campo.getText());
+    }
+
+    //fecha con el formato de España, por ejemplo 15/12/2026
+    public static String formatearFecha(LocalDate fecha) {
+        return fecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 }
